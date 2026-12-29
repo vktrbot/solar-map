@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Солнечная система сейчас</title>
-<meta name="description" content="Интерактивная карта Солнечной системы в реальном времени: орбиты, глобусы планет и подробная карта Земли по открытым спутниковым снимкам.">
+<title>Solar system now</title>
+<meta name="description" content="Live interactive map of the solar system: orbits, planet globes, real stars and a detailed Earth map from open satellite imagery.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%2216%22 fill=%22%2308303a%22/%3E%3Ccircle cx=%2216%22 cy=%2216%22 r=%227%22 fill=%22%23ffd447%22/%3E%3Cellipse cx=%2216%22 cy=%2216%22 rx=%2213%22 ry=%225%22 fill=%22none%22 stroke=%22%23f3ecd8%22 stroke-width=%222%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap">
 <style>
-:root{--bg:#08303a;--plate:#0e4350;--panel:#0b3945;--line:#2a6472;--ink:#f3ecd8;--dim:#a9c6c5;--sun:#ffd447}
+:root{--bg:#04060b;--panel:#0a0e17;--line:#2e384c;--ink:#eef2f8;--dim:#a3afc2;--sun:#ffd447}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:400 16px/1.5 Jost,"Century Gothic","Trebuchet MS",sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
@@ -18,7 +18,7 @@ h1,h2,p,dl,dd,ul{margin:0;padding:0}
 .seg{display:flex;border:1px solid var(--line);border-radius:22px;overflow:hidden}
 .seg[hidden]{display:none}
 .seg button{flex:1 1 auto;min-height:44px;padding:0 12px;font-size:15px;line-height:1.15;color:var(--dim)}
-.seg button[aria-pressed=true]{background:var(--ink);color:#08303a;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ink);color:#0a0e17;font-weight:500}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -26,14 +26,15 @@ h1,h2,p,dl,dd,ul{margin:0;padding:0}
 <style>
 .app{display:grid;grid-template-columns:minmax(0,1fr)}
 .map{position:relative}
-header{padding:18px 16px 4px}
-h1{font-weight:500;font-size:clamp(30px,8vw,46px);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
-#lead{color:var(--dim);margin-top:8px;max-width:46ch}
-.stage{position:relative;height:min(100vw,66svh);min-height:330px}
+header{position:absolute;z-index:2;top:0;left:0;right:0;padding:16px 16px 0;pointer-events:none;text-shadow:0 0 12px #04060b,0 1px 3px #04060b}
+h1{font-weight:500;font-size:clamp(28px,7vw,40px);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+#lead{color:#c4cede;margin-top:6px;max-width:46ch}
+.stage{position:relative;height:min(122vw,72svh);min-height:400px;overflow:hidden}
+#space{pointer-events:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 canvas:active{cursor:grabbing}
-.zoom{position:absolute;right:16px;bottom:0;display:flex;gap:6px}
-.zoom button{width:44px;height:44px;border-radius:50%;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center}
+.zoom{position:absolute;z-index:2;right:16px;bottom:10px;display:flex;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:50%;background:rgba(10,14,23,.82);border:1px solid var(--line);display:grid;place-items:center}
 .zoom svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tools{display:grid;gap:8px;padding:8px 16px 16px}
 .tools p{font-size:14px;color:var(--dim)}
@@ -42,6 +43,7 @@ canvas:active{cursor:grabbing}
 #earthbar .chips{grid-column:1/-1}
 #credit{font-size:13px;line-height:1.35;color:var(--dim)}
 #credit a{color:inherit}
+#credit:empty{display:none}
 #earthbar input{min-height:44px;border:1px solid var(--line);border-radius:22px;padding:0 14px;background:transparent;font-size:16px;-webkit-appearance:none;appearance:none}
 #earthbar input::placeholder{color:var(--dim)}
 #earthbar #found{grid-column:1/-1;border:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
@@ -52,13 +54,15 @@ canvas:active{cursor:grabbing}
 .chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:22px;font-size:15px}
 .chips i{width:12px;height:12px;border-radius:50%}
-.chips button[aria-pressed=true]{background:var(--ink);color:#08303a;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--ink);color:#0a0e17;font-weight:500}
 @media(min-width:980px){
  .app{grid-template-columns:minmax(0,1fr) 420px}
  .map{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column}
- header{padding:28px 32px 0}
- .stage{flex:1;height:auto}
- .zoom{right:32px;bottom:6px;flex-direction:column}
+ header{padding:26px 32px 0}
+ .stage{position:absolute;inset:0;height:auto}
+ .zoom{right:24px;bottom:calc(var(--tb,150px) + 6px);flex-direction:column}
+ .tools{position:absolute;z-index:2;left:0;right:0;bottom:0;padding-top:34px!important;background:linear-gradient(transparent,rgba(4,6,11,.82) 46px)}
+ .tools button,.tools input{background-color:rgba(10,14,23,.62)}
  #credit,#earthbar{grid-column:1/-1}.chips{grid-column:1/-1;flex-wrap:wrap;margin:0;padding:0}.chips button{min-height:38px}
  .tools{grid-template-columns:auto 1fr;align-items:center;padding:8px 32px 24px}
  .tools p{text-align:right}
@@ -67,53 +71,51 @@ canvas:active{cursor:grabbing}
 <main class="app">
 <section class="map">
  <header>
-  <h1>Солнечная система сейчас</h1>
-  <p id="lead">Считаю положения планет…</p>
+  <h1>Solar system now</h1>
+  <p id="lead">Working out where the planets are…</p>
  </header>
  <div class="stage">
-  <canvas id="sky" tabindex="0" role="img" aria-label="Карта Солнечной системы, вид с северной стороны"></canvas>
+  <canvas id="space" aria-hidden="true"></canvas>
+  <canvas id="sky" tabindex="0" role="img" aria-label="Map of the solar system seen from the north side"></canvas>
   <div class="zoom">
-   <button id="z-in" aria-label="Приблизить"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button>
-   <button id="z-out" aria-label="Отдалить"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
-   <button id="z-reset" aria-label="Сбросить вид"><svg viewBox="0 0 20 20"><path d="M4 10a6 6 0 1 0 2-4.5M6 2v4h4"/></svg></button>
+   <button id="z-in" aria-label="Zoom in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button>
+   <button id="z-out" aria-label="Zoom out"><svg viewBox="0 0 20 20"><path d="M4 10h12"/></svg></button>
+   <button id="z-reset" aria-label="Reset view"><svg viewBox="0 0 20 20"><path d="M4 10a6 6 0 1 0 2-4.5M6 2v4h4"/></svg></button>
   </div>
  </div>
  <div class="tools">
-  <div class="chips" role="group" aria-label="Куда приблизиться" id="area"><button data-v="all">Все планеты</button><button data-v="inner">До Марса</button></div>
-  <div class="seg" role="group" aria-label="Масштаб расстояний" id="scale"><button data-v="0">Наглядный масштаб</button><button data-v="1">Реальный масштаб</button></div>
-  <div class="seg" role="group" aria-label="Сторона планеты" id="side" hidden><button data-v="home">Моё полушарие</button><button data-v="sun">От Солнца</button><button data-v="night">Ночь</button></div>
+  <div class="chips" role="group" aria-label="Go to" id="area"><button data-v="all">All</button><button data-v="inner">Inner</button></div>
+  <div class="seg" role="group" aria-label="Distance scale" id="scale"><button data-v="0">Compact scale</button><button data-v="1">True scale</button></div>
+  <div class="seg" role="group" aria-label="Side of the planet" id="side" hidden><button data-v="home">My hemisphere</button><button data-v="sun">From the Sun</button><button data-v="night">Night side</button></div>
   <div id="earthbar" hidden>
-   <input id="find" type="search" placeholder="Город или адрес" autocomplete="off" aria-label="Найти город или адрес">
-   <div class="seg" role="group" aria-label="Вид карты" id="kind"><button data-v="sat">Снимок</button><button data-v="osm">Схема</button></div>
+   <input id="find" type="search" placeholder="City or address" autocomplete="off" aria-label="Find a city or address">
+   <div class="seg" role="group" aria-label="Map type" id="kind"><button data-v="sat">Satellite</button><button data-v="osm">Map</button></div>
    <div id="found" hidden></div>
-   <div class="chips" role="group" aria-label="Слои"><button id="ink">Подписи</button><button id="air">Облака</button><button id="noon">Без ночи</button><button id="here">Где я</button></div>
+   <div class="chips" role="group" aria-label="Layers"><button id="ink">Labels</button><button id="air">Clouds</button><button id="noon">No night</button><button id="here">Where am I</button></div>
   </div>
   <div id="credit"></div>
   
-  <p>Щипок или колесо приближает то место, на которое вы указали. Второе нажатие на планету открывает её вблизи.</p>
+  <p>Drag to turn. Pinch or scroll to zoom into the spot you point at. Click a planet twice to see it up close.</p>
  </div>
 </section>
 
 <style>
 aside{background:var(--panel);padding-bottom:28px}
 aside>section{padding:18px 16px}
-.time{background:var(--ink);color:#08303a}
-.time :focus-visible{outline-color:#08303a}
+.time{background:#101623}
 .clock{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
 #clock{font-size:36px;line-height:1;font-weight:500;font-variant-numeric:tabular-nums}
 #day{font-size:16px;margin-top:4px}
-#state{font-weight:500;font-size:15px}
-.time .seg{border-color:#08303a;margin-top:14px}
-.time .seg button{color:#08303a;padding:0 5px}
-.time .seg button[aria-pressed=true]{background:#08303a;color:var(--ink)}
+#state{font-weight:500;font-size:15px;color:var(--sun)}
+.time .seg{margin-top:14px}
+.time .seg button{padding:0 5px}
 .row{display:flex;gap:8px;margin-top:8px}
-.row>*{min-height:44px;border:1px solid #08303a;border-radius:22px;padding:0 14px;font-size:16px}
-.row input{flex:1;background:transparent;color:#08303a;color-scheme:light}
-.row button[aria-pressed=true]{background:#08303a;color:var(--ink)}
+.row>*{min-height:44px;border:1px solid var(--line);border-radius:22px;padding:0 14px;font-size:16px}
+.row input{flex:1;background:transparent;color:var(--ink)}
+.row button[aria-pressed=true]{background:var(--ink);color:#0a0e17}
 #who{display:flex;align-items:center;gap:12px}
 #who h2{font-size:32px;font-weight:500;line-height:1.05;flex:1}
 #who button{border:1px solid var(--line);border-radius:22px;min-height:44px;padding:0 14px;font-size:15px}
-#who button[aria-pressed=true]{background:var(--ink);color:#08303a}
 .big{font-size:40px;font-weight:500;line-height:1.05;margin-top:14px;font-variant-numeric:tabular-nums}
 .sub{color:var(--dim)}
 dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-top:16px}
@@ -121,7 +123,7 @@ dt{color:var(--dim);font-size:14px;line-height:1.3}
 dd{font-size:17px;line-height:1.3;font-variant-numeric:tabular-nums;margin-top:2px}
 #list{list-style:none;margin-top:6px}
 #list button{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:0 12px;align-items:center;width:100%;min-height:58px;text-align:left;padding:7px 10px;margin-inline:-10px;width:calc(100% + 20px);border-radius:10px;border-top:1px solid transparent}
-#list button[aria-pressed=true]{background:#145361}
+#list button[aria-pressed=true]{background:#1b2436}
 #list i{border-radius:50%;justify-self:center;grid-row:1/3}
 #list b{font-weight:500;font-size:18px;line-height:1.2}
 #list span{font-variant-numeric:tabular-nums;text-align:right;line-height:1.2}
@@ -140,28 +142,28 @@ h3{margin:0;font-weight:500;font-size:20px}
 }
 </style>
 <aside>
- <section class="time" aria-label="Время">
-  <div class="clock"><div><div id="clock">00:00:00</div><div id="day"></div></div><div id="state">В реальном времени</div></div>
-  <div class="seg" role="group" aria-label="Скорость времени" id="speed"><button data-v="live">Сейчас</button><button data-v="0.041666666666666664">Час/с</button><button data-v="1">День/с</button><button data-v="30.4">Месяц/с</button><button data-v="365.25">Год/с</button></div>
-  <div class="row"><button id="pause" aria-pressed="false">Пауза</button><button id="back" aria-pressed="false">Назад</button><input id="date" type="date" min="1900-01-01" max="2100-12-31" aria-label="Перейти к дате"></div>
+ <section class="time" aria-label="Time">
+  <div class="clock"><div><div id="clock">00:00:00</div><div id="day"></div></div><div id="state">Live</div></div>
+  <div class="seg" role="group" aria-label="Speed of time" id="speed"><button data-v="live">Now</button><button data-v="0.041666666666666664">Hour/s</button><button data-v="1">Day/s</button><button data-v="30.4">Month/s</button><button data-v="365.25">Year/s</button></div>
+  <div class="row"><button id="pause" aria-pressed="false">Pause</button><button id="back" aria-pressed="false">Reverse</button><input id="date" type="date" min="1900-01-01" max="2100-12-31" aria-label="Go to date"></div>
  </section>
  <section aria-live="off">
-  <div id="who"><h2 id="name">Юпитер</h2><button id="follow">Вблизи</button></div>
+  <div id="who"><h2 id="name">Jupiter</h2><button id="follow">Close-up</button></div>
   <div class="big" id="big"></div><div class="sub" id="bigsub"></div>
   <dl id="facts"></dl>
  </section>
  <section>
-  <h3>Все планеты, по удалению от Солнца</h3>
+  <h3>All planets, by distance from the Sun</h3>
   <ul id="list"></ul>
  </section>
  <section class="note">
-  <p>Кремовое кольцо показывает, в каком созвездии планету увидел бы наблюдатель с Солнца. Созвездие в карточке дано для наблюдателя с Земли, поэтому они могут различаться.</p>
-  <p>Вблизи наклон осей, поворот, освещение и тени колец Сатурна рассчитаны на выбранный момент. Сами карты сняты раньше, поэтому рисунок облаков Венеры и планет-гигантов, включая Большое красное пятно, условный.</p>
-  <p>Подробная карта Земли собирается из открытых источников по мере приближения: NASA Blue Marble, затем Sentinel-2 (10 м на пиксель), а во Франции, Швейцарии, Австрии, Испании, США и Японии ещё и аэросъёмка. Источник того, что видно сейчас, подписан под картой. Вблизи карта всегда освещена, иначе ночью на ней ничего не было бы видно.</p>
-  <p>Облака взяты со снимка спутника NOAA-20 за последние полные сутки по Гринвичу. Там, где сейчас полярная ночь, спутник их не видит. Границы и русские названия городов из <a href="https://www.naturalearthdata.com/" style="color:inherit">Natural Earth</a>, спорные границы показаны пунктиром.</p>
-  <p>Карты: Земля по снимкам NASA (Blue Marble и ночные огни). Меркурий, Венера, Марс, Юпитер, Сатурн с кольцами и Уран взяты у <a href="https://www.solarsystemscope.com/textures/" style="color:inherit">Solar System Scope</a>, Нептун из <a href="https://github.com/CelestiaProject/CelestiaContent" style="color:inherit">Celestia</a> (ItzImcool, NASA/JPL), лицензия <a href="https://creativecommons.org/licenses/by/4.0/deed.ru" style="color:inherit">CC BY 4.0</a>. Карты уменьшены, у Марса поправлен цвет.</p>
-  <p>Размеры планет и Солнца увеличены. В наглядном масштабе расстояния сжаты логарифмически, в реальном пропорции орбит точные.</p>
-  <p>Положения вычисляет библиотека <a href="https://github.com/cosinekitty/astronomy" style="color:inherit">Astronomy Engine</a> по часам вашего устройства. На 29 декабря 2026 года расхождение с эфемеридами NASA JPL DE421 не больше 15 угловых секунд, по расстоянию до 4 тыс. км для планет до Марса и до 80 тыс. км для дальних.</p>
+  <p>The sky behind the planets is real: 41,000 stars down to magnitude 8, with their true positions, brightness and colours, and the Milky Way drawn from its measured outline.</p>
+  <p>Planets and the Sun are drawn larger than life. Compact scale squeezes distances logarithmically, true scale keeps the orbits in proportion. The asteroid belt is schematic.</p>
+  <p>Up close, axis tilt, rotation, lighting and the shadows of Saturn's rings are computed for the chosen moment. The surface maps were taken earlier, so cloud patterns on Venus and the giant planets, the Great Red Spot included, are illustrative.</p>
+  <p>The Earth map is built from open sources as you zoom in: NASA Blue Marble, then Sentinel-2 at 10 m per pixel, and aerial photos in France, Switzerland, Austria, Spain, the USA and Japan. The source on screen is credited under the map. Close to the ground the map is always lit.</p>
+  <p>Clouds come from the NOAA-20 satellite over the last full UTC day. In daylight they are photographed, in the polar night they are worked out from infrared temperature, so low warm cloud can be missed and very cold ground can pass for cloud. Borders and city names are from <a href="https://www.naturalearthdata.com/" style="color:inherit">Natural Earth</a>, disputed borders are dashed.</p>
+  <p>Planet maps: Earth from NASA imagery (Blue Marble and night lights). The Sun, Mercury, Venus, Mars, Jupiter, Saturn with its rings and Uranus from <a href="https://www.solarsystemscope.com/textures/" style="color:inherit">Solar System Scope</a>, Neptune from <a href="https://github.com/CelestiaProject/CelestiaContent" style="color:inherit">Celestia</a> (ItzImcool, NASA/JPL), all <a href="https://creativecommons.org/licenses/by/4.0/" style="color:inherit">CC BY 4.0</a>, resized, with Mars colour-corrected. Stars and the Milky Way outline from <a href="https://github.com/ofrohn/d3-celestial" style="color:inherit">d3-celestial</a>.</p>
+  <p>Positions are computed by <a href="https://github.com/cosinekitty/astronomy" style="color:inherit">Astronomy Engine</a> from your device clock. On 29 December 2026 they differ from NASA's JPL DE421 ephemeris by at most 15 arcseconds, and distances by up to 4,000 km for planets out to Mars and 80,000 km for the outer ones.</p>
  </section>
 </aside>
 </main>
@@ -172,27 +174,26 @@ h3{margin:0;font-weight:500;font-size:20px}
 {
 const $=i=>document.getElementById(i), A=window.Astronomy, AU=149597870.7, TAU=Math.PI*2, RAD=Math.PI/180;
 const P=[
- {id:'Mercury',n:'Меркурий',g:'Меркурия',c:'#b9aa9c',r:4,y:87.969,d_:4879,rot:58.646,rt:'58,6 сут',ax:'0,03°',fl:1,at:[0,0,0,0],lm:0},
- {id:'Venus',n:'Венера',g:'Венеры',c:'#f6dca2',r:5.6,y:224.701,d_:12104,rot:-243.02,rt:'243 сут, в обратную сторону',ax:'177,4°',fl:1,at:[1,.86,.6,.45],lm:.45},
- {id:'Earth',n:'Земля',g:'Земли',c:'#58b4f5',r:6.6,y:365.256,d_:12742,rot:.99727,rt:'23 ч 56 мин',ax:'23,4°',fl:1,at:[.36,.66,1,.7],lm:0},
- {id:'Mars',n:'Марс',g:'Марса',c:'#f0693f',r:4.8,y:686.98,d_:6779,rot:1.02596,rt:'24 ч 37 мин',ax:'25,2°',fl:.9941,at:[.95,.72,.52,.22],lm:.15},
- {id:'Jupiter',n:'Юпитер',g:'Юпитера',c:'#e8b888',r:10,y:4332.59,d_:139820,rot:.41354,rt:'9 ч 56 мин',ax:'3,1°',fl:.9351,at:[.9,.8,.66,.12],lm:.65},
- {id:'Saturn',n:'Сатурн',g:'Сатурна',c:'#ecd08c',r:8,y:10759.2,d_:116460,rot:.43958,rt:'10 ч 33 мин',ax:'26,7°',fl:.902,at:[.95,.86,.62,.1],lm:.65},
- {id:'Uranus',n:'Уран',g:'Урана',c:'#a6ece6',r:6.8,y:30688.5,d_:50724,rot:-.71833,rt:'17 ч 14 мин, в обратную сторону',ax:'97,8°',fl:.9771,at:[.62,.93,1,.12],lm:.6},
- {id:'Neptune',n:'Нептун',g:'Нептуна',c:'#7c9dff',r:6.8,y:60182,d_:49244,rot:.67125,rt:'16 ч 7 мин',ax:'28,3°',fl:.9829,at:[.45,.66,1,.3],lm:.6}];
-const byId=Object.fromEntries(P.map(p=>[p.id,p])), earth=byId.Earth, near=()=>byId[S.area];
-for(const p of P)p.day=1/Math.abs(1/p.rot-1/p.y); // солнечные сутки планеты в земных
-// границы созвездий вдоль эклиптики J2000, градусы
-const Z=[[351.7,388.7,'Рыбы','Рыбы'],[28.7,53.5,'Овен','Овен'],[53.5,90.2,'Телец','Телец'],[90.2,118,'Близнецы','Близн.'],[118,138.1,'Рак','Рак'],[138.1,173.9,'Лев','Лев'],[173.9,217.9,'Дева','Дева'],[217.9,241.1,'Весы','Весы'],[241.1,247.7,'Скорпион','Ско'],[247.7,266.3,'Змееносец','Змеен.'],[266.3,299.7,'Стрелец','Стрел.'],[299.7,327.5,'Козерог','Козер.'],[327.5,351.7,'Водолей','Водол.']];
-const CON={Psc:'Рыбы',Ari:'Овен',Tau:'Телец',Gem:'Близнецы',Cnc:'Рак',Leo:'Лев',Vir:'Дева',Lib:'Весы',Sco:'Скорпион',Oph:'Змееносец',Sgr:'Стрелец',Cap:'Козерог',Aqr:'Водолей',Cet:'Кит',Ori:'Орион',Sex:'Секстант',Crt:'Чаша',Crv:'Ворон',Aur:'Возничий',Sct:'Щит',Ser:'Змея',Peg:'Пегас',Hya:'Гидра',CMi:'Малый Пёс',Lyn:'Рысь',LMi:'Малый Лев',Aql:'Орёл',Tri:'Треугольник'};
+ {id:'Mercury',n:'Mercury',c:'#b9aa9c',r:4,y:87.969,d_:4879,rot:58.646,rt:'58.6 days',ax:'0.03°',fl:1,at:[0,0,0,0],lm:0},
+ {id:'Venus',n:'Venus',c:'#f6dca2',r:5.6,y:224.701,d_:12104,rot:-243.02,rt:'243 days, backwards',ax:'177.4°',fl:1,at:[1,.86,.6,.45],lm:.45},
+ {id:'Earth',n:'Earth',c:'#58b4f5',r:6.4,y:365.256,d_:12742,rot:.99727,rt:'23 h 56 min',ax:'23.4°',fl:1,at:[.36,.66,1,.7],lm:0},
+ {id:'Mars',n:'Mars',c:'#f0693f',r:4.8,y:686.98,d_:6779,rot:1.02596,rt:'24 h 37 min',ax:'25.2°',fl:.9941,at:[.95,.72,.52,.22],lm:.15},
+ {id:'Jupiter',n:'Jupiter',c:'#e8b888',r:12.5,y:4332.59,d_:139820,rot:.41354,rt:'9 h 56 min',ax:'3.1°',fl:.9351,at:[.9,.8,.66,.12],lm:.65},
+ {id:'Saturn',n:'Saturn',c:'#ecd08c',r:10.5,y:10759.2,d_:116460,rot:.43958,rt:'10 h 33 min',ax:'26.7°',fl:.902,at:[.95,.86,.62,.1],lm:.65},
+ {id:'Uranus',n:'Uranus',c:'#a6ece6',r:8.4,y:30688.5,d_:50724,rot:-.71833,rt:'17 h 14 min, backwards',ax:'97.8°',fl:.9771,at:[.62,.93,1,.12],lm:.6},
+ {id:'Neptune',n:'Neptune',c:'#7c9dff',r:8.2,y:60182,d_:49244,rot:.67125,rt:'16 h 7 min',ax:'28.3°',fl:.9829,at:[.45,.66,1,.3],lm:.6}];
+const SUN={id:'Sun',n:'Sun',c:'#ffd447',r:14,fl:1,at:[1,.66,.3,1],lm:0,d:0,v:[0,0,0],day:25.38,sun:[0,0,1]};
+const byId=Object.fromEntries([SUN,...P].map(p=>[p.id,p])), earth=byId.Earth, near=()=>byId[S.area];
+for(const p of P)p.day=1/Math.abs(1/p.rot-1/p.y); // the planet's solar day in Earth days
+const CON={Psc:'Pisces',Ari:'Aries',Tau:'Taurus',Gem:'Gemini',Cnc:'Cancer',Leo:'Leo',Vir:'Virgo',Lib:'Libra',Sco:'Scorpius',Oph:'Ophiuchus',Sgr:'Sagittarius',Cap:'Capricornus',Aqr:'Aquarius'};
 
-const nf=(d)=>new Intl.NumberFormat('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const nf=(d)=>new Intl.NumberFormat('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const n0=nf(0),n1=nf(1),n2=nf(2),n3=nf(3);
-const mkm=au=>{const m=au*AU/1e6;return (m<1000?n2:n1).format(m)+'\u00a0млн\u00a0км'};
-const light=au=>{const s=Math.round(au*499.004784),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} ч ${m} мин`:`${m} мин ${s%60} с`};
-const dfmt=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',year:'numeric'});
-const wfmt=new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-const tfmt=new Intl.DateTimeFormat('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const mkm=au=>{const m=au*AU/1e6;return (m<1000?n2:n1).format(m)+'\u00a0million\u00a0km'};
+const light=au=>{const s=Math.round(au*499.004784),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h} h ${m} min`:`${m} min ${s%60} s`};
+const dfmt=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric'});
+const wfmt=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const tfmt=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
 
 const S={sel:'Jupiter',real:0,area:'all',speed:'live',paused:false,back:false,follow:false,yaw:0,tilt:.62,zoom:1,t:Date.now(),ref:Date.now(),side:'home',ink:true,noon:false,air:true,kind:'sat',glat:22,glon:-new Date().getTimezoneOffset()/4,gz:1};
 const cam={s:0,zoom:1,x:0,y:0,z:0,px:0,py:0,g:0,gz:1,na:null,glat:S.glat,glon:S.glon};
@@ -204,12 +205,12 @@ const vec=(b,t)=>{const v=A.RotateVector(ROT,A.HelioVector(b,t));return [v.x,v.y
 const len=v=>Math.hypot(v[0],v[1],v[2]), sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
 
 function positions(){const t=A.MakeTime(new Date(S.t));for(const p of P){p.v=vec(p.id,t);p.d=len(p.v)}for(const p of P)p.e=len(sub(p.v,earth.v));turn();return t}
-function orbits(){ // траектория за один оборот вокруг выбранной даты
+function orbits(){ // one full orbit around the chosen date
  for(const p of P){const N=180;p.o=[];for(let i=0;i<=N;i++){const v=vec(p.id,A.MakeTime(new Date(S.t+(i/N-.5)*p.y*864e5)));p.o.push([v,len(v),Math.atan2(v[1],v[0])])}}
  orbitAt=S.t}
 
-// ---------- карта ----------
-const cv=$('sky'),cx=cv.getContext('2d');let W=0,H=0,base=1,lift=0,hits=[];
+// ---------- map ----------
+const cv=$('sky'),cx=cv.getContext('2d');let headBox=[0,0],W=0,H=0,T0=0,B0=0,base=1,lift=0,hits=[];const wideScreen=()=>innerWidth>=980; // T0, B0: height covered by the title and the controls
 const L30=Math.log(1+4*30.07);
 const f=r=>(1-cam.s)*Math.log(1+4*r)/L30+cam.s*r/30.07;
 const world=(v,r)=>{const k=r?f(r)/r:0;return [v[0]*k,v[1]*k,v[2]*k]};
@@ -218,26 +219,6 @@ function proj(w){const x=w[0]-cam.x,y=w[1]-cam.y,z=w[2]-cam.z,k=base*cam.zoom;
  const X=x*cy_-y*sy_,Y=x*sy_+y*cy_;return [W/2+cam.px+X*k,H/2-lift+cam.py-(Y*ct_+z*st_)*k,z*ct_-Y*st_]}
 const FONT='Jost,"Century Gothic","Trebuchet MS",sans-serif';
 
-function ring(){ // плашка эклиптики и кольцо зодиака
- const r0=1.07,r1=1.2,c=proj([0,0,0]),k=base*cam.zoom;
- const ell=r=>{cx.beginPath();cx.ellipse(c[0],c[1],r*k,Math.max(r*k*ct_,.1),0,0,TAU)};
- if(k*r0>6*Math.max(W,H)){cx.fillStyle='#0e4350';cx.fillRect(0,0,W,H);return}
- ell(r1);cx.fillStyle='#f3ecd8';cx.fill();ell(r0);cx.fillStyle='#0e4350';cx.fill();
- const at=(r,a)=>proj([r*Math.cos(a),r*Math.sin(a),0]);
- cx.strokeStyle='#08303a';
- for(let d=0;d<360;d+=5){const a=d*RAD,p=at(r0,a),q=at(r0+(d%30?.012:.024),a);cx.lineWidth=1;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke()}
- for(const z of Z){const p=at(r0,z[0]*RAD),q=at(r1,z[0]*RAD);cx.lineWidth=1.5;cx.beginPath();cx.moveTo(p[0],p[1]);cx.lineTo(q[0],q[1]);cx.stroke()}
- const fs=Math.min(17,Math.max(12,k*.066)),rm=1.142;cx.fillStyle='#08303a';cx.font=`500 ${fs}px ${FONT}`;cx.textAlign='center';cx.textBaseline='middle';
- for(const z of Z){
-  const mid=(z[0]+z[1])/2*RAD,arc=(z[1]-z[0])*RAD*rm*k,top=Math.sin(mid+S.yaw)>=-.05;
-  let s=z[2];if(cx.measureText(s).width+8>arc)s=z[3];if(cx.measureText(s).width>arc)continue;
-  const w=[...s].map(ch=>cx.measureText(ch).width),tot=w.reduce((a,b)=>a+b,0);let x=-tot/2;
-  [...s].forEach((ch,i)=>{const o=(x+w[i]/2)/(rm*k);x+=w[i];const a=mid+(top?-o:o),p=at(rm,a),A2=a+S.yaw,g=top?1:-1;
-   // касательная и радиус, спроецированные на экран
-   const tx=Math.sin(A2)*g,ty=Math.cos(A2)*ct_*g,rx=-Math.cos(A2)*g,ry=Math.sin(A2)*ct_*g;
-   cx.save();cx.transform(tx,ty,rx,ry,p[0],p[1]);cx.fillText(ch,0,0);cx.restore()});
- }}
-
 function ball(p,x,y,r,sx,sy){
  cx.save();
  if(p.id==='Saturn'){cx.strokeStyle='#d9c08a';cx.lineWidth=r*.42;cx.beginPath();cx.ellipse(x,y,r*1.75,r*.62,-.35,Math.PI,TAU);cx.stroke()}
@@ -245,72 +226,83 @@ function ball(p,x,y,r,sx,sy){
  if(p.id==='Jupiter'){cx.fillStyle='#b9744b';for(const [a,b] of [[-.52,.2],[-.08,.24],[.42,.16]])cx.fillRect(x-r,y+a*r,2*r,b*r)}
  if(p.id==='Earth'){cx.fillStyle='#5cae5f';cx.beginPath();cx.ellipse(x-r*.35,y-r*.2,r*.38,r*.55,.4,0,TAU);cx.ellipse(x+r*.5,y+r*.35,r*.35,r*.3,0,0,TAU);cx.fill()}
  if(p.id==='Mars'){cx.fillStyle='#fff3e6';cx.beginPath();cx.ellipse(x,y-r*.95,r*.45,r*.25,0,0,TAU);cx.fill()}
- cx.fillStyle='rgba(4,24,30,.7)';cx.beginPath();cx.rect(x-2*r,y-2*r,4*r,4*r);cx.arc(x+sx*r*.6,y+sy*r*.6,r*1.08,0,TAU);cx.fill('evenodd');cx.restore();
+ cx.fillStyle='rgba(3,6,12,.7)';cx.beginPath();cx.rect(x-2*r,y-2*r,4*r,4*r);cx.arc(x+sx*r*.6,y+sy*r*.6,r*1.08,0,TAU);cx.fill('evenodd');cx.restore();
  if(p.id==='Saturn'){cx.strokeStyle='#f1dca6';cx.lineWidth=r*.42;cx.beginPath();cx.ellipse(x,y,r*1.75,r*.62,-.35,0,Math.PI);cx.stroke()}
  cx.restore()}
 
-// ---------- планеты вблизи ----------
+// ---------- close-up globes ----------
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const l=len(a)||1;return a.map(x=>x/l)};
-// если за секунду проходит больше полутора местных суток, планета показана раз в сутки в один и тот же час, иначе она мелькала бы
+// when more than 1.5 local days pass per second, show the planet once a day at the same hour, otherwise it would flicker
 const gt=(p=near()||earth)=>typeof S.speed==='number'&&S.speed/p.day>1.5&&!S.paused?S.ref+Math.floor((S.t-S.ref)/(p.day*864e5))*p.day*864e5:S.t;
 const clockT=()=>S.speed>=30?gt(earth):S.t;
-function turn(){for(const p of P){ // p.fr переводит вектор из эклиптики J2000 в координаты, связанные с планетой: ось z к северному полюсу, x к нулевому меридиану
+function turn(){for(const p of [SUN,...P]){ // p.fr turns a J2000 ecliptic vector into planet-fixed axes: z to the north pole, x to the prime meridian
   const t=A.MakeTime(new Date(gt(p))),eq=v=>{const w=A.RotateVector(INV,new A.Vector(v[0],v[1],v[2],t));return [w.x,w.y,w.z]};
   if(p===earth){const q=A.Rotation_EQJ_EQD(t),h=A.SiderealTime(t)*15*RAD,c=Math.cos(h),n=Math.sin(h);p.fr=v=>{const u=eq(v),w=A.RotateVector(q,new A.Vector(u[0],u[1],u[2],t));return [w.x*c+w.y*n,w.y*c-w.x*n,w.z]}}
   else{const x=A.RotationAxis(p.id,t),a=x.ra*15*RAD,w=x.spin*RAD,N=[x.north.x,x.north.y,x.north.z],Q=[-Math.sin(a),Math.cos(a),0],M=cross(N,Q),X=Q.map((q,i)=>q*Math.cos(w)+M[i]*Math.sin(w)),Y=cross(N,X);p.fr=v=>{const u=eq(v);return [dot(u,X),dot(u,Y),dot(u,N)]}}
-  p.sun=unit(p.fr((p===earth?vec('Earth',t):p.v).map(x=>-x)))}}
+  if(p!==SUN)p.sun=unit(p.fr((p===earth?vec('Earth',t):p.v).map(x=>-x)))}}
 const lonlat=v=>[Math.asin(v[2])/RAD,Math.atan2(v[1],v[0])/RAD],zenith=()=>lonlat(earth.sun);
-const geo=([a,o])=>n1.format(Math.abs(a))+'°\u00a0'+(a<0?'ю.':'с.')+'\u00a0ш., '+n1.format(Math.abs(o))+'°\u00a0'+(o<0?'з.':'в.')+'\u00a0д.';
+const geo=([a,o])=>n1.format(Math.abs(a))+'°\u00a0'+(a<0?'S':'N')+', '+n1.format(Math.abs(o))+'°\u00a0'+(o<0?'W':'E');
 
-const gc=document.createElement('canvas');let gl=null,U,TX={},sharpOn={},np=earth; // np: планета, которая сейчас вблизи
+const gc=document.createElement('canvas');let gl=null,U,TX={},sharpOn={},np=earth; // np: the body shown close up
 const FS=`#version 300 es
 precision highp float;
-uniform vec2 uC;uniform float uR,uF,uE,uL,uG;uniform mat3 uM;uniform vec3 uS;uniform vec4 uA,uW,uX,uY;uniform vec3 uO;uniform vec2 uN;uniform float uB,uZ,uP,uJ;uniform sampler2D uD,uK,uQ,uT,uV,uI;out vec4 o;
-vec4 ring(float rho){float u=(rho-1.17361)/1.16556;vec4 t=texture(uQ,vec2(u,.5));return u>0.&&u<1.?t:vec4(0.);} // радиусы колец в радиусах Сатурна
-vec2 sh;                                              // сдвиг от центра экрана в долях ширины мира (проекция Меркатора)
+uniform vec2 uC;uniform float uR,uF,uE,uL,uG;uniform mat3 uM;uniform vec3 uS;uniform vec4 uA,uW,uX,uY,uH;uniform vec4 uO;uniform vec2 uN;uniform float uB,uZ,uP,uJ;uniform sampler2D uD,uK,uQ,uT,uV,uI,uJr;out vec4 o;
+vec4 ring(float rho){float u=(rho-1.17361)/1.16556;vec4 t=texture(uQ,vec2(u,.5));return u>0.&&u<1.?t:vec4(0.);} // ring radii in Saturn radii
+vec2 sh;                                              // offset from the screen centre as a fraction of the world width (Mercator)
 vec4 pick(sampler2D m,vec4 w,float o){vec2 t=(sh+w.xy)*w.zw;return o>0.&&t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.?textureLod(m,t,0.)*o:vec4(0.);}
+float lens(vec2 d){vec2 t=(sh+d+uX.xy)*uX.zw;if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)return 1.;vec4 v=textureLod(uV,t,0.);return smoothstep(.01,.035,max(v.r,max(v.g,v.b)));} // is there a daylight photo here
 void main(){
  vec2 p=(gl_FragCoord.xy-uC)/uR;vec3 V=uM*vec3(0.,0.,1.),O=uM*vec3(p,0.);
- vec3 a=vec3(O.xy,O.z/uF),v=normalize(vec3(V.xy,V.z/uF)),m=a-v*dot(a,v);      // сплюснутый шар сводим к единичной сфере
+ vec3 a=vec3(O.xy,O.z/uF),v=normalize(vec3(V.xy,V.z/uF)),m=a-v*dot(a,v);      // map the flattened globe onto a unit sphere
  float r=length(m),q=min(r,.9995);vec3 e=(r>q?m*q/r:m)+v*sqrt(1.-q*q),X=vec3(e.xy,e.z*uF),N=normalize(vec3(e.xy,e.z/uF));
  float z=max(dot(N,V),0.),u1=atan(e.y,e.x)/6.2831853+.5,u2=fract(u1+.5)-.5,u=fwidth(u1)<fwidth(u2)+1e-4?u1:u2;
  vec2 t=vec2(u,.5-asin(clamp(e.z,-1.,1.))/3.14159265);
  vec3 day=texture(uD,t).rgb,col;vec2 k=texture(uK,t).rg;
- float c=dot(N,uS);                                   // синус высоты Солнца над горизонтом
- vec4 tag=vec4(0.);float flat_=0.;
- if(uE>.5&&uO.x+uO.y+uO.z>0.){                        // подробные слои; считаем от центра экрана, рядами, иначе вблизи не хватает точности
+ float c=dot(N,uS);                                   // sine of the Sun's altitude
+ vec4 tag=vec4(0.);float flat_=0.,cloud=0.;
+ if(uE>.5&&uO.x+uO.y+uO.z+uO.w>0.){                        // detail layers, computed as series from the screen centre: plain formulas run out of precision up close
   vec2 g=r>q?p*q/r:p;float ds=uN.y*g.y-uN.x*dot(g,g)/(1.+z),ez=clamp(uN.x+ds,-.9999,.9999),n=ds/(1.-ez*uN.x),n2=n*n;
   float m=abs(n)<.2?n*(1.+n2*(1./3.+n2*(.2+n2/7.))):.5*log((1.+n)/(1.-n));
   float den=uN.y*z-uN.x*g.y,h=g.x/den,h2=h*h,l=den>0.&&abs(h)<.2?h*(1.-h2*(1./3.-h2*(.2-h2/7.))):atan(g.x,den);
   sh=vec2(l,-m)/6.2831853;
   vec4 d=pick(uT,uW,uO.x);
-  float sn=smoothstep(.45,.75,min(day.r,min(day.g,day.b)))*(1.-smoothstep(.45,.75,min(d.r,min(d.g,d.b))))*(1.-uJ)*(1.-uP); // зимний снег с обзорного снимка
+  float sn=smoothstep(.45,.75,min(day.r,min(day.g,day.b)))*(1.-smoothstep(.45,.75,min(d.r,min(d.g,d.b))))*(1.-uJ)*(1.-uP); // winter snow from the overview image
   day=day*(1.-d.a)+mix(d.rgb,day*(.74+1.2*min(dot(d.rgb,vec3(.33)),.35)),sn);flat_=d.a*uP;
-  vec4 v=pick(uV,uX,uO.y);float cl=smoothstep(.14,.6,min(v.r,min(v.g,v.b))-.75*min(day.r,min(day.g,day.b)));
-  day=mix(day,min(v.rgb*1.08,vec3(1.)),cl);k*=1.-.85*cl;
+  if(uO.y+uO.w>0.){
+   vec4 v=pick(uV,uX,uO.y),ir=pick(uJr,uH,uO.w);
+   float shot=smoothstep(.14,.6,min(v.r,min(v.g,v.b))-.75*min(day.r,min(day.g,day.b))),seen=0.; // clouds photographed in daylight
+   if(uO.y>0.){seen=lens(vec2(0.));for(int i=0;i<8;i++){float w=float(i)*.785398;seen+=lens(vec2(cos(w),sin(w))*.0042)+lens(vec2(cos(w+.4),sin(w+.4))*.0021);}seen=smoothstep(.45,1.,seen/17.);} // fades out near the edge of the photo
+   float cold=0.;if(ir.a>.02){                          // elsewhere: tops colder than the ground should be
+    float K=180.+160.*ir.r/ir.a,la=degrees(asin(clamp(e.z,-1.,1.))),su=degrees(asin(clamp(uS.z,-1.,1.))),a1=la-su,a2=la-.4*su;
+    float land=302.-.0058*a1*a1-13.*smoothstep(.5,.8,min(day.r,min(day.g,day.b))),sea=max(271.5,301.-.0062*a2*a2);sea=mix(sea,250.,smoothstep(68.,78.,abs(la))*step(la*su,0.));
+    cold=smoothstep(5.,32.,mix(land,sea,k.g)-K)*.94*min(1.,ir.a/max(uO.w,.01));}
+   cloud=mix(cold*uO.w,shot,seen)*(1.-smoothstep(.9903,.9956,abs(e.z)));day=mix(day,mix(vec3(.80,.84,.90),min(v.rgb*1.08,vec3(1.)),seen),cloud);k*=1.-.7*cloud;}
   tag=pick(uI,uY,uO.z);
  }
  c=mix(c,max(c,.6),uB);day*=1.+.22*uZ;
- if(uE>.5){
-  float lit=sqrt(clamp(c+.0145,0.,1.));               // день, с учётом рефракции 0,83 градуса
-  float tw=smoothstep(-.208,.02,c);                   // сумерки до 12 градусов под горизонтом
+ if(uE>1.5){float l=.3+.7*sqrt(z);col=(day*vec3(1.5,1.28,1.02)+vec3(.2,.09,.01))*l*1.2+vec3(.25,.16,.05)*pow(z,3.);}
+ else if(uE>.5){
+  float lit=sqrt(clamp(c+.0145,0.,1.));               // daylight, with 0.83 degrees of refraction
+  float tw=smoothstep(-.208,.02,c);                   // twilight down to 12 degrees below the horizon
   vec3 warm=mix(vec3(1.25,.9,.68),vec3(1.),smoothstep(0.,.3,c));
   col=day*(warm*lit*1.3+vec3(.10,.13,.2)*tw+vec3(.07,.11,.18)*(mix(4.,1.,smoothstep(15.,120.,uR))+1.8*uZ));
-  col+=vec3(.006,.02,.034)+vec3(.03,.075,.12)*pow(1.-z,3.); // слабая подсветка ночи, чтобы читались материки
-  col+=vec3(.10,.24,.46)*lit*(.13*(1.-uJ)+.75*pow(1.-z,2.2)); // рассеяние в атмосфере
+  col+=vec3(.006,.02,.034)+vec3(.03,.075,.12)*pow(1.-z,3.); // faint night light so the continents stay readable
+  col+=vec3(.10,.24,.46)*lit*(.13*(1.-uJ)+.75*pow(1.-z,2.2)); // atmospheric scattering
+  col=mix(col,vec3(.37,.40,.46)*(.7+.3*z),cloud*(1.-lit)*.88);  // moonlit clouds: greyer than snow, so the two can be told apart
   vec3 H=normalize(uS+V);col+=vec3(1.,.9,.72)*pow(max(dot(N,H),0.),70.)*k.g*lit*.38*(1.-uZ)*(1.-uB);
   col+=vec3(1.,.74,.4)*k.r*1.5*(1.-.6*uZ)*(1.-smoothstep(-.13,-.02,c));
   col=mix(col,day,flat_);col=col*(1.-tag.a)+tag.rgb;
  }else{
   float lit=sqrt(clamp(c+.03*uA.a,0.,1.)),lim=mix(1.,.45+.55*sqrt(z),uL);
-  if(uG>.5&&abs(uS.z)>1e-4){float s=-X.z/uS.z;if(s>0.)lit*=1.-.8*ring(length(X.xy+uS.xy*s)).a;} // тень колец
+  if(uG>.5&&abs(uS.z)>1e-4){float s=-X.z/uS.z;if(s>0.)lit*=1.-.8*ring(length(X.xy+uS.xy*s)).a;} // ring shadow
   col=day*(lit*lim*1.12+vec3(.07,.09,.11)*mix(6.,1.,smoothstep(40.,200.,uR)))+uA.rgb*uA.a*lit*(.06+.6*pow(1.-z,2.6))+vec3(.02,.045,.06)*pow(1.-z,3.);
  }
  float cov=clamp((1.-r)*uR+.5,0.,1.),g=exp(-max(r-1.,0.)*24.)*smoothstep(1.2,1.08,r)*smoothstep(-.22,.35,c)*uA.a*(1.-cov);
- o=vec4(col*cov+uA.rgb*g,cov+g);
+ if(uE>1.5){float x=max(r-1.,0.);g=(.8*exp(-x*7.)+.3*exp(-x*2.))*smoothstep(2.4,.6,x)*(1.-cov);o=vec4(col*cov+mix(uA.rgb,vec3(1.,.86,.6),exp(-x*9.))*g,cov+g*.4);}
+ else o=vec4(col*cov+uA.rgb*g,cov+g);
  if(uG>.5&&abs(V.z)>1e-4){
   float s=-O.z/V.z;vec3 P=O+V*s;vec4 w=ring(length(P.xy));
-  vec3 h=vec3(P.xy,P.z/uF),l=normalize(vec3(uS.xy,uS.z/uF));float b=dot(h,l),sh=b<0.?smoothstep(.985,1.015,length(h-l*b)):1.; // тень Сатурна на кольцах
+  vec3 h=vec3(P.xy,P.z/uF),l=normalize(vec3(uS.xy,uS.z/uF));float b=dot(h,l),sh=b<0.?smoothstep(.985,1.015,length(h-l*b)):1.; // Saturn's shadow on the rings
   float f=uS.z*V.z>0.?1.75:mix(1.3,.6,smoothstep(40.,200.,uR));vec4 y=vec4(w.rgb*vec3(1.05,.98,.88)*f*mix(.07,1.,sh)*w.a,w.a);
   o=r>=1.||s>dot(X,V)?y+o*(1.-y.a):o+y*(1.-o.a);
  }
@@ -320,26 +312,26 @@ function glStart(){
  const pr=gl.createProgram();
  for(const [t,s] of [[gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}'],[gl.FRAGMENT_SHADER,FS]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(o));gl=null;return}gl.attachShader(pr,o)}
  gl.linkProgram(pr);gl.useProgram(pr);gl.bindVertexArray(gl.createVertexArray());
- U=Object.fromEntries(['uC','uR','uF','uE','uL','uG','uM','uS','uA','uD','uK','uQ','uT','uV','uI','uW','uX','uY','uO','uN','uB','uZ','uP','uJ'].map(n=>[n,gl.getUniformLocation(pr,n)]));gl.uniform1i(U.uD,0);gl.uniform1i(U.uK,1);gl.uniform1i(U.uQ,2);gl.uniform1i(U.uT,4);gl.uniform1i(U.uV,5);gl.uniform1i(U.uI,6);
+ U=Object.fromEntries(['uC','uR','uF','uE','uL','uG','uM','uS','uA','uD','uK','uQ','uT','uV','uI','uJr','uH','uW','uX','uY','uO','uN','uB','uZ','uP','uJ'].map(n=>[n,gl.getUniformLocation(pr,n)]));gl.uniform1i(U.uD,0);gl.uniform1i(U.uK,1);gl.uniform1i(U.uQ,2);gl.uniform1i(U.uT,4);gl.uniform1i(U.uV,5);gl.uniform1i(U.uI,6);gl.uniform1i(U.uJr,7);
  TX={};sharpOn={};for(const q of SHEETS)q.reset();
- picture('earth-day-small.jpg').then(i=>TX.Earth||put('Earth',i));picture('earth-mask.jpg').then(i=>TX.mask||put('mask',i));picture('saturn-ring.png').then(i=>put('ring',i));
+ picture('earth-day-small.jpg').then(i=>TX.Earth||put('Earth',i));picture('earth-mask.jpg').then(i=>TX.mask||put('mask',i));picture('saturn-ring.png').then(i=>put('ring',i));sharpOn.Sun=1;picture('sun.jpg').then(i=>put('Sun',i));
  picture('planets-small.jpg').then(i=>{if(i)P.filter(p=>p!==earth).forEach((p,n)=>{if(TX[p.id])return;const c=document.createElement('canvas');c.width=512;c.height=256;c.getContext('2d').drawImage(i,0,256*n,512,256,0,0,512,256);put(p.id,c)})});
  if(near())sharp(near())}
 async function picture(url){try{const res=await fetch(url);if(!res.ok)throw new Error(url+' '+res.status);const i=new Image();i.src=URL.createObjectURL(await res.blob());await i.decode();return i}catch(e){console.error(e);return null}}
 function put(key,im){if(!im||!gl)return;const x=gl.createTexture();gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,x);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);if(key==='ring')gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
  const an=gl.getExtension('EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,8);if(TX[key])gl.deleteTexture(TX[key]);TX[key]=x;dirty=true}
-function sharp(p){if(!gl||sharpOn[p.id])return;sharpOn[p.id]=1;if(p===earth)picture('earth-mask-big.jpg').then(i=>put('mask',i));picture(p===earth?'earth-day.jpg':p.id.toLowerCase()+'.jpg').then(i=>i?put(p.id,i):delete sharpOn[p.id])} // подробная карта нужна только вблизи
+function sharp(p){if(!gl||sharpOn[p.id])return;sharpOn[p.id]=1;if(p===earth)picture('earth-mask-big.jpg').then(i=>put('mask',i));picture(p===earth?'earth-day.jpg':p.id.toLowerCase()+'.jpg').then(i=>i?put(p.id,i):delete sharpOn[p.id])} // the sharp map is only needed close up
 gc.addEventListener('webglcontextlost',e=>{e.preventDefault();TX={}});gc.addEventListener('webglcontextrestored',glStart);
-const ready=p=>gl&&TX[p.id]&&TX.mask&&(p.id!=='Saturn'||TX.ring), wide=p=>p.id==='Saturn'?2.36:1.2;
+const ready=p=>gl&&TX[p.id]&&TX.mask&&(p.id!=='Saturn'||TX.ring), wide=p=>p.id==='Saturn'?2.36:p===SUN?3.4:1.2;
 
-// ---------- подробная карта Земли ----------
+// ---------- detailed Earth map ----------
 const CFG=window.MAP||{};
 const ramp=(x,a,b)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},turnOf=lon=>((lon/360+.5)%1+1)%1;
 const mercY=la=>.5-Math.atanh(Math.sin(Math.min(85.05,Math.max(-85.05,la))*RAD))/TAU;
-const dots=()=>Math.min(3,devicePixelRatio||1),mpp=()=>6371000/globeR(); // метров в одном пикселе экрана
+const dots=()=>Math.min(3,devicePixelRatio||1),mpp=()=>6371000/globeR(); // metres per screen pixel
 
-// загрузка: сначала ближайшие к центру квадраты, устаревшие запросы выбрасываем
+// loading: tiles nearest the centre first, stale requests are dropped
 const tally={},memo=new Map(),queue=[];let running=0;
 const pump=()=>{while(running<14&&queue.length){const t=queue.pop();if(!t.live()){t.drop();continue}running++;t.run().finally(()=>{running--;pump()})}};
 let poke=0;const wake=()=>{if(!poke)poke=setTimeout(()=>{poke=0;pump()},0)};
@@ -350,14 +342,14 @@ function remote(src,url,live){let b=memo.get(url);if(b){memo.delete(url);memo.se
 const fill=(t,z,x,y)=>t.replace('{z}',z).replace('{x}',x).replace('{y}',y);
 const blank=im=>{try{const c=document.createElement('canvas');c.width=c.height=6;const g=c.getContext('2d');g.drawImage(im,0,0,6,6);const d=g.getImageData(0,0,6,6).data;let lo=255,hi=0;for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++){lo=Math.min(lo,d[i+k]);hi=Math.max(hi,d[i+k])}return lo>250||hi<4}catch(e){return false}};
 
-// встроенная мозаика NASA: квадраты 2048 на 2048, самый подробный слой только там, где есть суша
+// built-in NASA mosaic: 2048 px blocks, the sharpest level only where there is land
 const LAND='180018003e007f00ffe0fde0f8807f007fc05fc07fc03f007f803fc03ee01c60',fineAt=(x,y)=>parseInt(LAND.substr(x*4,4),16)>>(15-y)&1;
 const stock=new Map();
 function block(z,x,y){const k=z+'-'+x+'-'+y;let b=stock.get(k);stock.delete(k);if(!b){b=picture('e/'+k+'.jpg');b.then(i=>{if(!i)stock.delete(k)})}stock.set(k,b);while(stock.size>10)stock.delete(stock.keys().next().value);return b}
-async function nasa(z,x,y,size){ // кусок [картинка, x, y, ширина] под квадрат любого уровня
+async function nasa(z,x,y,size){ // piece [image, x, y, width] for a tile of any level
  let k=Math.min(z,7);for(;;){const f=2**(k-z),X=x*size*f,Y=y*size*f,i=Math.floor(X/2048),j=Math.floor(Y/2048);if(k===7&&!fineAt(i,j)){k=6;continue}const im=await block(k,i,j);return im&&[im,X-i*2048,Y-j*2048,size*f]}}
 
-// аэросъёмка отдельных стран: где она есть, знает zones.json
+// aerial photos of some countries: zones.json knows where they exist
 let zones=null;const inside=(rings,x,y)=>rings.some(p=>{let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)if((p[i+1]>y)!==(p[j+1]>y)&&x<(p[j]-p[i])*(y-p[i+1])/(p[j+1]-p[i+1])+p[i])c=!c;return c});
 const tileLL=(z,x,y)=>[(x/2**z-.5)*360e3,Math.atan(Math.sinh((.5-y/2**z)*TAU))/RAD*1e3];
 function aerial(z,x,y){if(!zones)return null;const pts=[[.5,.5],[0,0],[1,0],[0,1],[1,1]].map(([a,b])=>tileLL(z,x+a,y+b));return (CFG.aerial||[]).find(a=>zones[a.zone]&&pts.every(q=>inside(zones[a.zone],q[0],q[1])))||null}
@@ -369,8 +361,14 @@ async function photo(z,x,y,live){
  return live()?nasa(z,x,y,256):null}
 const plain256=c=>async(z,x,y,live)=>{const im=await remote(c.name,fill(typeof c.url==='function'?c.url():c.url,z,x,y),live);return im&&[im,0,0,256]};
 const seenSrc=new Set();
+// infrared tiles are coloured by temperature, 180 to 340 K in 255 steps (NASA's VIIRS_Brightness_Temp_BandI5 colormap); turn the colour back into a number
+const WARMTH='00001601021b03042004072605092b060b30080d35090f3a0a12400b14450d164a0e184f0f1a54101c59121f5f13216414236915246a17256b18266c19276d1b276e1c286f1d29701f2a72202b73212c74222d75242e76252e77262f7828307929317a2a327b2c337c2d337d2e347e2f357f313680323781333882343883363984373a85383b86393c873b3c883c3d893d3e8a3f3f8a403f8b42408b44418c45418c47428c49438d4b448d4c448d4e458e50468e51468f53478f55488f5648905849905a4a905c4a915d4b915f4c91614c91634d92644e92664f92684f926a50936b51936d51936f52937153947253947454947655947856957956957b57957d58957f5996815996835a96845b96865c97885c978a5d978c5e978d5f988f5f989160989261989461989562979663979763979964979a65969b66969c66969e67969f6895a06895a16995a36a95a46a94a56b94a66c94a76c93a86d93a96e93aa6e92ab6f92ac7091ad7191ae7191af7290b07390b17390b2748fb3758fb4758eb5768eb6778eb7778db8788db9798dba798cbb7a8cbc7a8bbd7b8bbe7c8bbf7c8ac07d8ac17e8ac27e89c37f89c47f88c58088c68289c78389c8858ac9868bca888bcb898ccc8b8cce8d8dcf8e8ed0908ed1918fd29390d39490d49691d59791d69992d79b93d89d95d9a096daa298dba499dca69bdda89cdeab9edfad9fe0afa0e1b1a2e2b3a3e3b5a5e4b8a6e5baa8e6bca9e7beaae8c0ace9c2adeac5afebc7b0ecc9b1edcbb3eecdb4eecfb5efd1b7f0d3b8f1d6baf2d8bbf3dabcf4dcbef5debff6e1c1f8e3c2f9e6c4fae8c6fbebc7fdedc9fef0cafff2ccfff2cdfff3cefff3cffff4d0fff4d1fff5d2fff5d3fff6d4fff6d5fff7d6fff7d7fff8d9fff8dafff8dbfff9dcfff9ddfffadefffadffffbe0fffbe1fffbe2fffbe3fffbe4fffbe5fffbe6fffbe7fffbe8fffce8fffce9fffceafffcebfffcecfffcedfffdedfffdeefffdeffffdf0fffdf1fffdf2fffef2fffef3fffef4fffef5fffef6fffef7fffff7fffff8fffff9fffffafffffbfffffcfffffdfffffeffffff';let lut=null;const baked=new WeakMap();
+function warmth(im){let c=baked.get(im);if(c)return c;if(!lut){lut=new Map();for(let i=0;i<255;i++)lut.set(parseInt(WARMTH.substr(i*6,6),16),i)}
+ c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,256,256);const d=g.getImageData(0,0,256,256),q=d.data;let last=-1,val=-1;
+ for(let i=0;i<q.length;i+=4){const key=q[i+3]<128?-1:q[i]<<16|q[i+1]<<8|q[i+2];if(key!==last){last=key;val=key<0?-1:lut.get(key)??-1}if(val<0)q[i+3]=0;else{q[i]=q[i+1]=q[i+2]=val;q[i+3]=255}}
+ g.putImageData(d,0,0);baked.set(im,c);return c}
 
-// слой: видимый кусок карты в проекции Меркатора; X, Y, w, h в пикселях мира шириной N
+// a layer: the visible piece of the Mercator map; X, Y, w, h in pixels of a world N wide
 class Sheet{
  constructor(unit){this.unit=unit;this.cv=document.createElement('canvas');this.alt=document.createElement('canvas');this.job=0;this.o=1;this.reset()}
  reset(){this.tex=null;this.N=0;this.on=false;this.up=false;this.a=0;this.at=0;this.upAt=0;this.key=''}
@@ -391,20 +389,20 @@ class Sheet{
   const W_=(v[2]-v[0])*N,H_=(v[3]-v[1])*N,mx=Math.max(0,Math.min(.2*W_,(q.cap-W_)/2)),my=Math.max(0,Math.min(.2*H_,(q.cap-H_)/2));
   const X=Math.floor((c+v[0])*N-mx),X1=Math.min(X+N,Math.ceil((c+v[2])*N+mx)),Y=Math.max(0,Math.floor(v[1]*N-my)),Y1=Math.min(N,Math.ceil(v[3]*N+my)),n=this.alt,w=Math.max(1,X1-X),h=Math.max(1,Y1-Y);
   n.width=w;n.height=h;const g=n.getContext('2d');
-  if(this.N){const k=N/this.N,o=Math.round(((X+X1)/2-(this.X+this.w/2)*k)/N)*N;if(k<40&&k>1/40)g.drawImage(this.cv,this.X*k+o-X,this.Y*k-Y,this.w*k,this.h*k)} // пока грузится новое, показываем прежнее
+  if(this.N){const k=N/this.N,o=Math.round(((X+X1)/2-(this.X+this.w/2)*k)/N)*N;if(k<40&&k>1/40)g.drawImage(this.cv,this.X*k+o-X,this.Y*k-Y,this.w*k,this.h*k)} // keep showing the old piece while the new one loads
   this.alt=this.cv;this.cv=n;Object.assign(this,{N,X,Y,w,h,z,up:true});const job=++this.job,live=()=>job===this.job,T=q.size?q.size(z):256,m=N/T,list=[];
   for(let i=Math.floor(X/T);i*T<X1;i++)for(let j=Math.floor(Y/T);j*T<Y1;j++)list.push([i,j,Math.hypot((i+.5)*T-(X+X1)/2,(j+.5)*T-(Y+Y1)/2)]);
-  list.sort((a,b)=>b[2]-a[2]);this.left=list.length; // очередь разбирается с конца, поэтому ближние к центру последними
+  list.sort((a,b)=>b[2]-a[2]);this.left=list.length; // the queue is taken from the end, so the nearest go last
   for(const [i,j] of list)q.get(z,((i%m)+m)%m,j,live).then(p=>{if(!live())return;this.left--;if(p){if(q.clear)g.clearRect(i*T-X,j*T-Y,T,T);g.drawImage(p[0],p[1],p[2],p[3],p[3],i*T-X,j*T-Y,T,T);this.up=true}dirty=true});
   dirty=true}
 }
-const PHOTO=new Sheet(4),CLOUD=new Sheet(5),TAGS=new Sheet(6),SHEETS=[PHOTO,CLOUD,TAGS];
-function seen(r){ // границы видимой области: сдвиг от центра по долготе в оборотах и y Меркатора
+const PHOTO=new Sheet(4),CLOUD=new Sheet(5),TAGS=new Sheet(6),COLD=new Sheet(7),SHEETS=[PHOTO,CLOUD,TAGS,COLD];
+function seen(r){ // visible bounds: longitude offset from the centre in turns, and Mercator y
  const s0=Math.sin(cam.glat*RAD),c0=Math.cos(cam.glat*RAD);let a=9,b=-9,c=9,d=-9;
  for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){let X=(i/10-.5)*W/r,Y=(H/2-lift-j/10*H)/r;const h=Math.hypot(X,Y);if(h>.999){X*=.999/h;Y*=.999/h}
   const Z=Math.sqrt(1-X*X-Y*Y),l=Math.atan2(X,c0*Z-s0*Y)/TAU,m=.5-Math.atanh(Math.min(.9962,Math.max(-.9962,s0*Z+c0*Y)))/TAU;a=Math.min(a,l);b=Math.max(b,l);c=Math.min(c,m);d=Math.max(d,m)}
- if(c0*r<H/2+20){a=-.5;b=.5}return [a,c,b,d]}
-// облака: последние полные сутки по Гринвичу, а для прошлых дат снимок того дня
+ if(c0*r<H/2+Math.abs(lift)+20){a=-.5;b=.5}return [a,c,b,d]}
+// clouds: the last full UTC day, or that day's image for past dates
 function cloudDay(){const now=Date.now(),t=Math.min(S.t,now-864e5);return t<Date.UTC(2015,10,25)?null:new Date(t).toISOString().slice(0,10)}
 let cloudKey=null;
 function detail(r){
@@ -413,114 +411,145 @@ function detail(r){
  else PHOTO.fit(v,r,{key:'sat',dpr:dots(),bias:-.1,min:5,max:aerialHere()?.max??CFG.satellite.max,cap:Math.min(4096,Math.max(1536,Math.ceil(big*dots()*1.6))),size:z=>z<=7?2048:256,get:photo});
  const fast=typeof S.speed==='number'&&!S.paused&&S.speed>.05;if(!fast)cloudKey=cloudDay();
  CLOUD.o=1-ramp(cam.gz,5,14);
- if(S.air&&!osm&&cloudKey&&CLOUD.o>0){const c=CFG.clouds,url=Date.now()-Date.parse(cloudKey)<60*864e5?c.url:c.archive;CLOUD.fit(v,r,{key:cloudKey,dpr:dots(),bias:-.4,min:2,max:c.max,cap:Math.min(3072,Math.max(1280,Math.ceil(big*dots()*1.3))),get:plain256({name:c.name,url:url.replace('{date}',cloudKey)})})}else CLOUD.hide();
+ if(S.air&&!osm&&cloudKey&&CLOUD.o>0){const c=CFG.clouds,url=Date.now()-Date.parse(cloudKey)<60*864e5?c.url:c.archive;CLOUD.fit(v,r,{key:cloudKey,dpr:dots(),bias:-.4,min:2,max:c.max,cap:Math.min(3072,Math.max(1280,Math.ceil(big*dots()*1.3))),get:plain256({name:c.name,url:url.replace('{date}',cloudKey)})});
+  const f=CFG.nightClouds;COLD.o=CLOUD.o;if(f){const get=plain256({name:f.name,url:(Date.now()-Date.parse(cloudKey)<60*864e5?f.url:f.archive).replace('{date}',cloudKey)});COLD.fit(v,r,{key:cloudKey,dpr:dots(),bias:-.6,min:2,max:f.max,cap:Math.min(2560,Math.max(1280,Math.ceil(big*dots()*1.2))),get:async(z,x,y,live)=>{const q=await get(z,x,y,live);return q&&[warmth(q[0]),0,0,256]}})}}else{CLOUD.hide();COLD.hide()}
  if(S.ink&&!osm&&m<420&&m>156543*Math.cos(cam.glat*RAD)/2**CFG.labels.max/2.8)TAGS.fit(v,r,{key:'tags',dpr:1,bias:.35,min:7,max:CFG.labels.max,cap:Math.max(1100,Math.ceil(big*2.2)),clear:true,get:plain256(CFG.labels)});else TAGS.hide();
  credit()}
 const aerialAt=(la,lo)=>{const n=2**16;return aerial(16,Math.floor(turnOf(lo)*n),Math.floor(mercY(la)*n))},aerialHere=()=>aerialAt(cam.glat,cam.glon);
-const finest=(la,lo)=>{if(S.kind==='osm')return .35;const a=aerialAt(la,lo);return !a?4:a.max<17?.9:a.max>19?.12:.3}; // сколько метров в пикселе ещё имеет смысл показывать
-const ceiling=()=>{return 6371000/finest(cam.glat,cam.glon)/(globeR()/cam.gz)}; // предел приближения: дальше снимки только расплываются
-// подпись источников: обязательна по условиям лицензий
+const finest=(la,lo)=>{if(S.kind==='osm')return .35;const a=aerialAt(la,lo);return !a?4:a.max<17?.9:a.max>19?.12:.3}; // the finest metres per pixel worth showing
+const ceiling=()=>{return 6371000/finest(cam.glat,cam.glon)/(globeR()/cam.gz)}; // zoom limit: past it the imagery only blurs
+// source credit: required by the licences
 let creditText='';
 function credit(){const box=$('credit');let t='';
  if(near()===earth&&cam.g===1){const a=[];const dead=n=>tally[n]&&!tally[n].ok&&tally[n].bad>5;
-  if(S.kind==='osm')a.push(CFG.scheme.credit);else{const h=PHOTO.on&&PHOTO.z>=14&&aerialHere();if(PHOTO.on&&PHOTO.z>7&&!(dead(CFG.satellite.name)&&!h))a.push(...(h?[h.credit]:[CFG.satellite.credit]));else a.push('Снимок: NASA Blue Marble')}
-  if(CLOUD.on&&CLOUD.o>0&&S.kind!=='osm')a.push(CFG.clouds.credit+' за '+dfmt.format(new Date(cloudKey+'T12:00:00Z')));
+  if(S.kind==='osm')a.push(CFG.scheme.credit);else{const h=PHOTO.on&&PHOTO.z>=14&&aerialHere();if(PHOTO.on&&PHOTO.z>7&&!(dead(CFG.satellite.name)&&!h))a.push(...(h?[h.credit]:[CFG.satellite.credit]));else a.push('Imagery: NASA Blue Marble')}
+  if(CLOUD.on&&CLOUD.o>0&&S.kind!=='osm')a.push(CFG.clouds.credit+' '+dfmt.format(new Date(cloudKey+'T12:00:00Z')));
   if(TAGS.on&&!dead(CFG.labels.name))a.push(CFG.labels.credit);
-  const off=[CFG.satellite,CFG.scheme,CFG.clouds,CFG.labels,...(CFG.aerial||[])].filter(c=>dead(c.name)).map(c=>c.name);if(off.length)a.push('<b>Не отвечает источник: '+off.join(', ')+'</b>');t=a.join('. ')}
- if(t!==creditText){creditText=t;box.innerHTML=t}} // тексты только из config.js
-// границы и подписи
+  const off=[CFG.satellite,CFG.scheme,CFG.clouds,CFG.nightClouds,CFG.labels,...(CFG.aerial||[])].filter(c=>c&&dead(c.name)).map(c=>c.name);if(off.length)a.push('<b>Not responding: '+off.join(', ')+'</b>');t=a.join('. ')}
+ if(t!==creditText){creditText=t;box.innerHTML=t}} // text comes only from config.js
+// borders and labels
 const INK={};
 const spot=(la,lo)=>{const a=la*RAD,o=lo*RAD;return [Math.cos(a)*Math.cos(o),Math.cos(a)*Math.sin(o),Math.sin(a)]};
 const pack=(rows,q)=>rows.map(t=>{const n=(t.length-1)/2,v=new Float32Array(n*3);let x=0,y=0,c=[0,0,0];for(let i=0;i<n;i++){x+=t[1+2*i];y+=t[2+2*i];const u=spot(y/q,x/q);v.set(u,3*i);c=c.map((k,j)=>k+u[j])}c=unit(c);let m=1;for(let i=0;i<n;i++)m=Math.min(m,c[0]*v[3*i]+c[1]*v[3*i+1]+c[2]*v[3*i+2]);return {dash:t[0],n,v,c,a:Math.acos(m)}});
 async function inkLoad(){if(INK.go)return;INK.go=true;const get=async n=>{const q=await fetch('e/'+n);if(!q.ok)throw new Error(n);return q.json()};
- try{const [c,l,b]=await Promise.all(['countries.json','places.json','borders-far.json'].map(get));if(!zones)get('zones.json').then(z=>{zones=Object.fromEntries(Object.entries(z).map(([k,v])=>[k,v]));dirty=true}).catch(e=>console.error(e));INK.lands=c.map(([n,la,lo,z])=>({n,z,v:spot(la,lo)}));INK.towns=l.map(([n,en,k,la,lo,z,cap])=>({n,en,k,la,lo,z,cap,v:spot(la,lo),q:plain(n)+'|'+plain(en)}));INK.far=pack(b,100);dirty=true;INK.near=pack(await get('borders.json'),1000);dirty=true}catch(e){console.error(e);INK.go=false}}
-const plain=t=>t.toLowerCase().replace(/ё/g,'е').normalize('NFD').replace(/[\u0300-\u0305\u0307-\u036f]/g,'').normalize('NFC');
+ try{const [c,l,b]=await Promise.all(['countries.json','places.json','borders-far.json'].map(get));if(!zones)get('zones.json').then(z=>{zones=Object.fromEntries(Object.entries(z).map(([k,v])=>[k,v]));dirty=true}).catch(e=>console.error(e));INK.lands=c.map(([n,la,lo,z])=>({n,z,v:spot(la,lo)}));INK.towns=l.map(([n,alt,k,la,lo,z,cap])=>({n,k,la,lo,z,cap,v:spot(la,lo),q:plain(n)+'|'+plain(alt)}));INK.far=pack(b,100);dirty=true;INK.near=pack(await get('borders.json'),1000);dirty=true}catch(e){console.error(e);INK.go=false}}
+const plain=t=>t.toLowerCase().replace(/\u0451/g,'\u0435').normalize('NFD').replace(/[\u0300-\u0305\u0307-\u036f]/g,'').normalize('NFC');
 function ink(B,x,y,r){
  const k=ramp(cam.gz,1.25,1.7)*(cam.g<1?0:1);if(!k)return;const [E,U_,T]=B,at=v=>[x+(v[0]*E[0]+v[1]*E[1]+v[2]*E[2])*r,y-(v[0]*U_[0]+v[1]*U_[1]+v[2]*U_[2])*r];
- const reach=Math.asin(Math.min(1,Math.hypot(W/2,H/2+20)/r));cx.globalAlpha=k;
+ const Hb=wideScreen()?H-B0+4:H,reach=Math.asin(Math.min(1,Math.hypot(W/2,H/2+Math.abs(lift)+20)/r));cx.globalAlpha=k;
  const m=6371000/r,osm=S.kind==='osm';if(osm&&S.pin&&INK.far){cx.lineJoin='round'}
  if((S.ink||S.pin)&&INK.far){
   const set=cam.gz>5&&INK.near||INK.far;
   cx.globalAlpha=k*ramp(m,130,420);if(S.ink&&!osm&&m>130)for(const dash of [0,1]){cx.beginPath();for(const l of set){if(l.dash!==dash||dot(l.c,T)<Math.cos(Math.min(Math.PI,reach+l.a)))continue;let pen=false;const v=l.v;
     for(let i=0;i<l.n*3;i+=3){if(v[i]*T[0]+v[i+1]*T[1]+v[i+2]*T[2]<.03){pen=false;continue}const X=x+(v[i]*E[0]+v[i+1]*E[1]+v[i+2]*E[2])*r,Y=y-(v[i]*U_[0]+v[i+1]*U_[1]+v[i+2]*U_[2])*r;pen?cx.lineTo(X,Y):cx.moveTo(X,Y);pen=true}}
-   cx.setLineDash(dash?[4,5]:[]);cx.strokeStyle='rgba(4,24,30,.45)';cx.lineWidth=3;cx.stroke();cx.strokeStyle='rgba(243,236,216,.85)';cx.lineWidth=1.1;cx.stroke()}
+   cx.setLineDash(dash?[4,5]:[]);cx.strokeStyle='rgba(3,6,12,.45)';cx.lineWidth=3;cx.stroke();cx.strokeStyle='rgba(238,242,248,.8)';cx.lineWidth=1.1;cx.stroke()}
   cx.setLineDash([]);cx.globalAlpha=k;
-  const z=Math.log2(TAU*r/256),used=[[W-170,H-58,W,H],[0,H-44,150,H]];let left=46;cx.textBaseline='middle';cx.lineJoin='round';
-  const say=(t,X,Y,w,h,al)=>{const x0=al==='center'?X-w/2:al==='right'?X-w:X,b=[x0-3,Y-h/2-1,x0+w+3,Y+h/2+1];if(b[0]<2||b[2]>W-2||b[1]<2||b[3]>H-2||used.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))return false;used.push(b);cx.textAlign=al;cx.lineWidth=3.5;cx.strokeStyle='rgba(4,24,30,.8)';cx.strokeText(t,X,Y);cx.fillText(t,X,Y);left--;return true};
+  const z=Math.log2(TAU*r/256),used=wideScreen()?[[W-76,Hb-160,W,H],[0,Hb-44,170,H]]:[[W-170,H-64,W,H],[0,H-44,150,H]];used.push([0,0,...headBox]);let left=46;cx.textBaseline='middle';cx.lineJoin='round';
+  const say=(t,X,Y,w,h,al)=>{const x0=al==='center'?X-w/2:al==='right'?X-w:X,b=[x0-3,Y-h/2-1,x0+w+3,Y+h/2+1];if(b[0]<2||b[2]>W-2||b[1]<2||b[3]>Hb-2||used.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))return false;used.push(b);cx.textAlign=al;cx.lineWidth=3.5;cx.strokeStyle='rgba(3,6,12,.8)';cx.strokeText(t,X,Y);cx.fillText(t,X,Y);left--;return true};
   const town=(t,main)=>{const [X,Y]=at(t.v);if(X<0||Y<0||X>W||Y>H||used.some(q=>X>q[0]&&X<q[2]&&Y>q[1]&&Y<q[3]))return;cx.font=`${main||t.cap?600:500} ${main?17:14}px ${FONT}`;cx.fillStyle=main?'#ffd447':'#fff';const w=cx.measureText(t.n).width,h=main?18:15;
-   if(!(say(t.n,X+7,Y,w,h,'left')||say(t.n,X-7,Y,w,h,'right')))return;cx.beginPath();cx.arc(X,Y,main?4.5:t.cap?3.6:2.6,0,TAU);cx.fill();cx.lineWidth=1.5;cx.strokeStyle='rgba(4,24,30,.9)';cx.stroke()};
+   if(!(say(t.n,X+7,Y,w,h,'left')||say(t.n,X-7,Y,w,h,'right')))return;cx.beginPath();cx.arc(X,Y,main?4.5:t.cap?3.6:2.6,0,TAU);cx.fill();cx.lineWidth=1.5;cx.strokeStyle='rgba(3,6,12,.9)';cx.stroke()};
   if(S.pin)town({...S.pin,v:spot(S.pin.la,S.pin.lo)},true);
-  if(S.ink&&!osm&&z<5.8)for(const l of INK.lands){if(l.z>z+.35)break;if(dot(l.v,T)<.25)continue;const [X,Y]=at(l.v);cx.font=`500 ${z>4?17:15}px ${FONT}`;cx.fillStyle='#f3ecd8';say(l.n,X,Y,cx.measureText(l.n).width,17,'center')}
+  if(S.ink&&!osm&&z<5.8)for(const l of INK.lands){if(l.z>z+.35)break;if(dot(l.v,T)<.25)continue;const [X,Y]=at(l.v);cx.font=`500 ${z>4?17:15}px ${FONT}`;cx.fillStyle='#eef2f8';say(l.n,X,Y,cx.measureText(l.n).width,17,'center')}
   if(S.ink&&!osm&&z>3.2&&!(TAGS.on&&m<420))for(const t of INK.towns){if(t.z>z+.3||left<=0)break;if(S.pin&&t.la===S.pin.la&&t.lo===S.pin.lo)continue;if(dot(t.v,T)>.25&&dot(t.v,T)>Math.cos(reach)-.02)town(t)}
  }
- const km=6371/r,step=[1,2,5].flatMap(a=>[.001,.01,.1,1,10,100,1000].map(b=>a*b)).sort((a,b)=>a-b).filter(q=>q/km<=112).pop()||.001,q=step/km; // масштабная линейка
- cx.strokeStyle='rgba(4,24,30,.8)';cx.lineWidth=5;const bar=()=>{cx.beginPath();cx.moveTo(16,H-20);cx.lineTo(16,H-14);cx.lineTo(16+q,H-14);cx.lineTo(16+q,H-20);cx.stroke()};bar();cx.strokeStyle='#f3ecd8';cx.lineWidth=2;bar();
- cx.font=`500 14px ${FONT}`;cx.textAlign='left';cx.textBaseline='middle';cx.lineWidth=3.5;cx.strokeStyle='rgba(4,24,30,.8)';const t=step<1?n0.format(step*1000)+' м':n0.format(step)+' км';cx.strokeText(t,16,H-30);cx.fillStyle='#f3ecd8';cx.fillText(t,16,H-30);cx.globalAlpha=1}
+ const km=6371/r,step=[1,2,5].flatMap(a=>[.001,.01,.1,1,10,100,1000].map(b=>a*b)).sort((a,b)=>a-b).filter(q=>q/km<=112).pop()||.001,q=step/km; // scale bar
+ cx.strokeStyle='rgba(3,6,12,.8)';cx.lineWidth=5;const bar=()=>{cx.beginPath();cx.moveTo(16,Hb-20);cx.lineTo(16,Hb-14);cx.lineTo(16+q,Hb-14);cx.lineTo(16+q,Hb-20);cx.stroke()};bar();cx.strokeStyle='#eef2f8';cx.lineWidth=2;bar();
+ cx.font=`500 14px ${FONT}`;cx.textAlign='left';cx.textBaseline='middle';cx.lineWidth=3.5;cx.strokeStyle='rgba(3,6,12,.8)';const t=step<1?n0.format(step*1000)+' m':n0.format(step)+' km';cx.strokeText(t,16,Hb-30);cx.fillStyle='#eef2f8';cx.fillText(t,16,Hb-30);cx.globalAlpha=1}
 
-const globeR=()=>Math.min(W/2-16,H/2-lift-12)*(np.id==='Saturn'?.46:1)*cam.gz;
-const mapAxes=()=>[[cy_,-sy_,0],[sy_*ct_,cy_*ct_,st_],[-sy_*st_,-cy_*st_,ct_]]; // вправо, вверх, к зрителю
+const globeR=()=>Math.min(W/2-16,(H-T0-B0)/2-8)*(np.id==='Saturn'?.46:np===SUN?.6:1)*cam.gz;
+const mapAxes=()=>[[cy_,-sy_,0],[sy_*ct_,cy_*ct_,st_],[-sy_*st_,-cy_*st_,ct_]]; // right, up, towards the viewer
 function nearAxes(){const m=mapAxes().map(np.fr),a=cam.glat*RAD,o=cam.glon*RAD,g=cam.g*cam.g*(3-2*cam.g);
  const up=[-Math.sin(a)*Math.cos(o),-Math.sin(a)*Math.sin(o),Math.cos(a)],to=[Math.cos(a)*Math.cos(o),Math.cos(a)*Math.sin(o),Math.sin(a)];
  const T=unit(to.map((x,i)=>x*g+m[2][i]*(1-g)+1e-6)),R=unit(cross(up.map((x,i)=>x*g+m[1][i]*(1-g)),T));return [R,cross(T,R),T]}
 const grow=(w,h)=>{if(gc.width<w)gc.width=w;if(gc.height<h)gc.height=h};
-function paint(p,X,w,h,cxp,cyp,R,B,fine){ // рисует планету в участок холста WebGL
+function paint(p,X,w,h,cxp,cyp,R,B,fine){ // draws a body into a part of the WebGL canvas
  gl.viewport(X,0,w,h);const bind=(n,t)=>{gl.activeTexture(gl.TEXTURE0+n);gl.bindTexture(gl.TEXTURE_2D,t)};bind(0,TX[p.id]);bind(1,TX.mask);bind(2,TX.ring||TX.mask);
- gl.uniform2f(U.uC,X+cxp,cyp);gl.uniform1f(U.uR,R);gl.uniform1f(U.uF,p.fl);gl.uniform1f(U.uE,+(p===earth));gl.uniform1f(U.uL,p.lm);gl.uniform1f(U.uG,+(p.id==='Saturn'));gl.uniform4fv(U.uA,p.at);gl.uniformMatrix3fv(U.uM,false,B.flat());gl.uniform3fv(U.uS,p.sun);
+ gl.uniform2f(U.uC,X+cxp,cyp);gl.uniform1f(U.uR,R);gl.uniform1f(U.uF,p.fl);gl.uniform1f(U.uE,p===SUN?2:+(p===earth));gl.uniform1f(U.uL,p.lm);gl.uniform1f(U.uG,+(p.id==='Saturn'));gl.uniform4fv(U.uA,p.at);gl.uniformMatrix3fv(U.uM,false,B.flat());gl.uniform3fv(U.uS,p.sun);
  const e=p===earth&&fine,deep=e?ramp(cam.gz,10,24):0,osm=S.kind==='osm';
  gl.uniform1f(U.uB,e?Math.max(+S.noon,ramp(cam.gz,30,90)):0);gl.uniform1f(U.uZ,e?ramp(cam.gz,2,9)*(PHOTO.z>7&&PHOTO.on?.4:1):0);gl.uniform1f(U.uP,+(e&&osm));gl.uniform1f(U.uJ,deep);
- const o=[0,0,0];if(e){gl.uniform2f(U.uN,Math.sin(cam.glat*RAD),Math.cos(cam.glat*RAD));SHEETS.forEach((q,i)=>{if(!q.on||!q.tex)return;bind(q.unit,q.tex);gl.uniform4fv(U[['uW','uX','uY'][i]],q.where());o[i]=q.a*q.o})}
- gl.uniform3fv(U.uO,o);
+ const o=[0,0,0,0];if(e){gl.uniform2f(U.uN,Math.sin(cam.glat*RAD),Math.cos(cam.glat*RAD));SHEETS.forEach((q,i)=>{if(!q.on||!q.tex)return;bind(q.unit,q.tex);gl.uniform4fv(U[['uW','uX','uY','uH'][i]],q.where());o[i]=q.a*q.o})}
+ gl.uniform4fv(U.uO,o);
  gl.drawArrays(gl.TRIANGLES,0,3)}
 const wipe=()=>{gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)};
-function sprites(list){ // все планеты карты за один проход, потом копируются по местам
+function sprites(list){ // all bodies of the map in one pass, then copied into place
  const d=Math.min(3,devicePixelRatio||1);let X=0,h=0;for(const [p,r] of list){const w=Math.ceil((r*wide(p)+1)*2*d);p.cell=[X,w];X+=w;h=Math.max(h,w)}
  grow(X,h);wipe();const ax=mapAxes();for(const [p,r] of list){const w=p.cell[1];paint(p,p.cell[0],w,w,w/2,w/2,r*d,ax.map(p.fr))}}
 function sprite(p,x,y,r){const a=r*wide(p)+1,[X,w]=p.cell;cx.drawImage(gc,X,gc.height-w,w,w,x-a,y-a,2*a,2*a)}
 function globe(p,x,y,r,B){
  const d=Math.min(3,devicePixelRatio||1),a=r*wide(p)+1,x0=Math.max(0,Math.floor(x-a)),y0=Math.max(0,Math.floor(y-a)),x1=Math.min(W,Math.ceil(x+a)),y1=Math.min(H,Math.ceil(y+a));if(x1<=x0||y1<=y0)return;
  const w=Math.round((x1-x0)*d),h=Math.round((y1-y0)*d);grow(w,h);wipe();paint(p,0,w,h,(x-x0)*d,h-(y-y0)*d,r*d,B,true);cx.drawImage(gc,0,gc.height-h,w,h,x0,y0,x1-x0,y1-y0)}
-function closeUp(){ // карта гаснет, планета вырастает до глобуса
+function closeUp(){ // the map fades out while the body grows into a globe
  const g=cam.g,e=g*g*(3-2*g),cxx=W/2,cyy=H/2-lift,s=np.s||[cxx,cyy],r0=np.R0||8,r=r0*Math.pow(globeR()/r0,e),x=s[0]+(cxx-s[0])*e,y=s[1]+(cyy-s[1])*e;
- if(g<1){cx.globalAlpha=e;cx.fillStyle='#08303a';cx.fillRect(0,0,W,H);cx.globalAlpha=1}
+ if(g<1){cx.globalCompositeOperation='destination-out';cx.globalAlpha=e;cx.fillRect(0,0,W,H);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
  const B=nearAxes(),n=np.sun;if(ready(np)){if(np===earth)detail(r);globe(np,x,y,r,B);if(np===earth)ink(B,x,y,r)}else ball(np,x,y,r,dot(n,B[0]),-dot(n,B[1]));
- if(np===earth&&e>.8&&cam.gz<3&&dot(n,B[2])>.12){const X=x+dot(n,B[0])*r,Y=y-dot(n,B[1])*r,t='Солнце в зените';cx.globalAlpha=(e-.8)*5;cx.strokeStyle='#ffd447';cx.fillStyle='#ffd447';cx.lineWidth=2;cx.beginPath();cx.arc(X,Y,8,0,TAU);cx.stroke();cx.beginPath();cx.arc(X,Y,2.5,0,TAU);cx.fill();
-  cx.font=`500 15px ${FONT}`;cx.textBaseline='middle';const w=cx.measureText(t).width,L=X+14+w<W-4;cx.textAlign=L?'left':'right';cx.lineWidth=4;cx.strokeStyle='rgba(4,24,30,.75)';cx.strokeText(t,X+(L?14:-14),Y);cx.fillText(t,X+(L?14:-14),Y);cx.globalAlpha=1}}
+ if(np===earth&&e>.8&&cam.gz<3&&dot(n,B[2])>.12){const X=x+dot(n,B[0])*r,Y=y-dot(n,B[1])*r,t='Sun overhead';cx.globalAlpha=(e-.8)*5;cx.strokeStyle='#ffd447';cx.fillStyle='#ffd447';cx.lineWidth=2;cx.beginPath();cx.arc(X,Y,8,0,TAU);cx.stroke();cx.beginPath();cx.arc(X,Y,2.5,0,TAU);cx.fill();
+  cx.font=`500 15px ${FONT}`;cx.textBaseline='middle';const w=cx.measureText(t).width,L=X+14+w<W-4;cx.textAlign=L?'left':'right';cx.lineWidth=4;cx.strokeStyle='rgba(3,6,12,.75)';cx.strokeText(t,X+(L?14:-14),Y);cx.fillText(t,X+(L?14:-14),Y);cx.globalAlpha=1}}
 function aim(ts){const p=near();if(!p)return;let v=null;
  if(S.side==='sun')v=p.sun;else if(S.side==='night')v=p.sun.map(x=>-x);else if(S.side==='home'&&p!==earth)v=unit(p.fr(sub(earth.v,p.v)));
  if(v)[S.glat,S.glon]=lonlat(v);
  const q=calm?1:Math.min(1,(ts-aimT)/900)**2,a=S.glat-cam.glat,o=((S.glon-cam.glon+180)%360+360)%360-180;
  if(Math.abs(a)+Math.abs(o)>1e-9){cam.glat+=a*q;cam.glon+=o*q;if(q<1)dirty=true}}
 
-function draw(){
- cy_=Math.cos(S.yaw);sy_=Math.sin(S.yaw);ct_=Math.cos(S.tilt);st_=Math.sin(S.tilt);lift=innerWidth<980?Math.min(20,Math.max(0,H/2-1.2*base*ct_-2)):0;
- const dpr=Math.min(3,devicePixelRatio||1);cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
- if(cam.g<1)drawMap();if(cam.g>0)closeUp()}
+// ---------- the sky: real stars and the Milky Way behind everything ----------
+const sp=$('space');let sk=null,skyLast=[],skySize='';
+async function skyStart(){
+ const g=sp.getContext('webgl2',{alpha:false,antialias:false});if(!g)return;
+ const make=(v,f)=>{const p=g.createProgram();for(const [t,q] of [[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const o=g.createShader(t);g.shaderSource(o,'#version 300 es\nprecision highp float;\n'+q);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));g.attachShader(p,o)}g.linkProgram(p);return p};
+ try{const haze=make('out vec2 q;void main(){q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(q,0.,1.);}',
+  'in vec2 q;uniform mat3 uV;uniform vec2 uF;uniform sampler2D uM;out vec4 o;void main(){vec3 d=normalize(uV*vec3(q*uF,-1.));vec3 c=textureLod(uM,vec2(atan(d.y,d.x)/6.2831853,.5-asin(clamp(d.z,-1.,1.))/3.14159265),0.).rgb;o=vec4(c*.95+vec3(.011,.014,.024),1.);}');
+ const dot_=make(`layout(location=0) in vec2 a;layout(location=1) in vec2 b;uniform mat3 uV;uniform vec2 uF;uniform float uD;out vec4 c;
+void main(){float ra=a.x*6.2831853,de=(a.y-.5)*3.14159265,m=b.x*10.2-2.,t=b.y*2.4-.4;vec3 d=vec3(cos(de)*cos(ra),cos(de)*sin(ra),sin(de))*uV; // row vector times matrix: into camera axes
+ gl_Position=vec4(d.xy/uF,0.,-d.z);gl_PointSize=uD*clamp(6.3-.72*m,1.7,7.);
+ vec3 h=t<.4?mix(vec3(.64,.77,1.),vec3(.95,.97,1.),clamp((t+.3)/.7,0.,1.)):mix(vec3(1.,.97,.9),vec3(1.,.68,.42),clamp((t-.4)/1.3,0.,1.));c=vec4(h,clamp(1.38-.135*m,.2,1.));}`,
+  'in vec4 c;out vec4 o;void main(){float r=length(gl_PointCoord-.5)*2.;float a=c.a*(exp(-r*r*5.)*1.15+.0);if(r>1.)discard;o=vec4(c.rgb*a,1.);}');
+ const [im,res]=await Promise.all([picture('milky-way.jpg'),fetch('stars.bin')]),bytes=await res.arrayBuffer();
+ const x=g.createTexture();g.bindTexture(g.TEXTURE_2D,x);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,im);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
+ const va=g.createVertexArray();g.bindVertexArray(va);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,bytes,g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.UNSIGNED_SHORT,true,6,0);g.enableVertexAttribArray(1);g.vertexAttribPointer(1,2,g.UNSIGNED_BYTE,true,6,4);g.bindVertexArray(null);
+ const L=(p,n)=>g.getUniformLocation(p,n);sk={g,haze,dot_,va,n:bytes.byteLength/6,a:['uV','uF'].map(n=>L(haze,n)),b:['uV','uF','uD'].map(n=>L(dot_,n))};skyLast=[];dirty=true}catch(e){console.error(e)}}
+sp.addEventListener('webglcontextlost',e=>{e.preventDefault();sk=null});sp.addEventListener('webglcontextrestored',skyStart);
+function sky(){
+ if(!sk||!W)return;if(cam.g===1&&globeR()>Math.hypot(W,H)*.8)return; // fully hidden by the globe
+ let X=mapAxes();if(cam.g>0){const E=[[1,0,0],[0,1,0],[0,0,1]].map(np.fr);X=nearAxes().map(v=>E.map(e=>dot(e,v)))} // globe axes back into the ecliptic
+ const V=X.flatMap(v=>{const w=A.RotateVector(INV,new A.Vector(v[0],v[1],v[2],A.MakeTime(0)));return [w.x,w.y,w.z]}),d=Math.min(2,devicePixelRatio||1),w=Math.round(W*d),h=Math.round(H*d),size=w+'x'+h;
+ if(size===skySize&&skyLast.length&&V.every((q,i)=>Math.abs(q-skyLast[i])<4e-5))return;skyLast=V;
+ const g=sk.g;if(size!==skySize){sp.width=w;sp.height=h;skySize=size}
+ const f=.58,F=[f*W/Math.max(H,W*.7),f*H/Math.max(H,W*.7)];g.viewport(0,0,w,h);g.disable(g.BLEND);g.useProgram(sk.haze);g.uniformMatrix3fv(sk.a[0],false,V);g.uniform2fv(sk.a[1],F);g.drawArrays(g.TRIANGLES,0,3);
+ g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE);g.useProgram(sk.dot_);g.uniformMatrix3fv(sk.b[0],false,V);g.uniform2fv(sk.b[1],F);g.uniform1f(sk.b[2],d);g.bindVertexArray(sk.va);g.drawArrays(g.POINTS,0,sk.n);g.bindVertexArray(null)}
 
+function draw(){
+ cy_=Math.cos(S.yaw);sy_=Math.sin(S.yaw);ct_=Math.cos(S.tilt);st_=Math.sin(S.tilt);lift=(B0-T0)/2;
+ const dpr=Math.min(3,devicePixelRatio||1);cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+ sky();if(cam.g<1)drawMap();if(cam.g>0)closeUp()}
+
+// asteroid belt: schematic, but each rock moves at the speed its orbit asks for
+const ROCKS=(()=>{let q=7;const rnd=()=>(q=q*16807%2147483647)/2147483647,o=[];while(o.length<700){const a=2.12+rnd()*1.15;if([2.5,2.82,2.96].some(g=>Math.abs(a-g)<.022))continue;o.push([a,rnd()*TAU,rnd()*TAU,.02+rnd()*.13,(rnd()-.5)*.34,rnd()])}return o})();
+function belt(){const T=(S.t-Date.UTC(2000,0,1,12))/864e5;cx.fillStyle='#c9bfae';for(const [a,w,n,e,i,b] of ROCKS){const M=w+TAU*T/(365.25*Math.pow(a,1.5)),d=a*(1-e*Math.cos(M-n)),v=[d*Math.cos(M),d*Math.sin(M),d*i*Math.sin(M-w*3)],q=proj(world(v,len(v)));cx.globalAlpha=.16+.4*b*b;const z=b>.9?1.7:1.1;cx.fillRect(q[0],q[1],z,z)}cx.globalAlpha=1}
 function drawMap(){
- ring();
  cx.lineCap='round';cx.lineJoin='round';
  for(const p of P){const on=p.id===S.sel,pts=p.o.map(o=>proj(world(o[0],o[1])));
-  cx.strokeStyle=on?'#f3ecd8':'#4d8b98';cx.lineWidth=on?1.6:1;cx.globalAlpha=on?.75:.6;cx.beginPath();pts.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke();
-  const now=Math.atan2(p.v[1],p.v[0]),q0=proj(world(p.v,p.d)); // след: пройденная четверть орбиты
-  cx.strokeStyle=p.c;cx.lineWidth=on?3.2:2.2;cx.lineCap='butt';
+  cx.strokeStyle=on?'#eef2f8':p.c;cx.lineWidth=on?1.4:1;cx.globalAlpha=on?.6:.3;cx.beginPath();pts.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke();
+  const now=Math.atan2(p.v[1],p.v[0]),q0=proj(world(p.v,p.d)); // trail: the quarter of the orbit just travelled
+  cx.strokeStyle=p.c;cx.lineWidth=on?2.6:1.7;cx.lineCap='butt';
   for(let i=1;i<pts.length;i++){let b=(now-p.o[i][2]+TAU*2)%TAU;if(b>Math.PI/2)continue;const n=p.o[i-1],b0=(now-n[2]+TAU*2)%TAU;cx.globalAlpha=1-b/(Math.PI/2);cx.beginPath();cx.moveTo(pts[i-1][0],pts[i-1][1]);cx.lineTo(pts[i][0],pts[i][1]);cx.stroke();
    if(b<TAU/170){cx.beginPath();cx.moveTo(pts[i][0],pts[i][1]);cx.lineTo(q0[0],q0[1]);cx.stroke()}}
   cx.globalAlpha=1;cx.lineCap='round'}
+ belt();
  const gz=Math.min(3.2,Math.pow(cam.zoom,.28))*Math.min(1.35,Math.max(.95,base/190));
- const sun=proj([0,0,0]);
+ const sun=proj([0,0,0]);SUN.s=sun;
  for(const p of P)p.s=proj(world(p.v,p.d));
  const sel=byId[S.sel];
  if(sel!==earth){const a=earth.s,b=sel.s;cx.setLineDash([2,6]);cx.strokeStyle='#ffd447';cx.lineWidth=2;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();cx.setLineDash([])}
- hits=[];const boxes=[],shr0=1-.35*cam.s*(cam.zoom<4?1:0),tx=P.filter(ready).map(p=>[p,p.r*gz*shr0]);if(tx.length)sprites(tx);
+ hits=[];const boxes=[],shr0=1-.35*cam.s*(cam.zoom<4?1:0),tx=P.filter(ready).map(p=>[p,p.r*gz*shr0]);if(ready(SUN))tx.push([SUN,SUN.r*.72*gz*shr0]);if(tx.length)sprites(tx);
  const real=cam.s,shr=1-.35*real*(cam.zoom<4?1:0);
- const sunR=10*gz*shr,RK=1.065*base*cam.zoom,onRing=(X,Y)=>{const q=Math.hypot((X-sun[0])/RK,(Y-sun[1])/(RK*Math.max(ct_,.05)));return q>1&&q<1.14};
+ const sunR=SUN.r*.72*gz*shr;SUN.R0=sunR;SUN.R=sunR+6;
  const items=[{star:1,s:sun},...P].sort((a,b)=>a.s[2]-b.s[2]);
  for(const it of items){
-  if(it.star){const r=sunR;cx.fillStyle='rgba(255,212,71,.22)';cx.beginPath();cx.arc(sun[0],sun[1],r*1.55,0,TAU);cx.fill();cx.fillStyle='#ffd447';cx.beginPath();cx.arc(sun[0],sun[1],r,0,TAU);cx.fill();boxes.push([sun[0]-r,sun[1]-r,sun[0]+r,sun[1]+r]);continue}
+  if(it.star){const r=sunR;if(!(np===SUN&&cam.g)){const R=r*7,h=cx.createRadialGradient(sun[0],sun[1],r*.6,sun[0],sun[1],R);h.addColorStop(0,'rgba(255,206,120,.42)');h.addColorStop(.3,'rgba(255,160,70,.13)');h.addColorStop(1,'rgba(255,140,60,0)');cx.globalCompositeOperation='lighter';cx.fillStyle=h;cx.beginPath();cx.arc(sun[0],sun[1],R,0,TAU);cx.fill();cx.globalCompositeOperation='source-over';
+   if(ready(SUN))sprite(SUN,sun[0],sun[1],r);else{cx.fillStyle='#ffd447';cx.beginPath();cx.arc(sun[0],sun[1],r,0,TAU);cx.fill()}if(sel===SUN){cx.strokeStyle='#ffd447';cx.lineWidth=2;cx.beginPath();cx.arc(sun[0],sun[1],r+7,0,TAU);cx.stroke()}}hits.push(['Sun',sun[0],sun[1]]);boxes.push([sun[0]-r,sun[1]-r,sun[0]+r,sun[1]+r]);continue}
   const [x,y]=it.s,r=it.r*gz*shr,dx=sun[0]-x,dy=sun[1]-y,m=Math.hypot(dx,dy)||1;
   if(it.id===S.sel){cx.strokeStyle='#ffd447';cx.lineWidth=2;cx.beginPath();cx.arc(x,y,r*(it.id==='Saturn'?2.35:1)+5,0,TAU);cx.stroke()}
   it.R0=r;if(it===np&&cam.g){}else if(ready(it))sprite(it,x,y,r);else ball(it,x,y,r,dx/m,dy/m);hits.push([it.id,x,y]);it.R=r*(it.id==='Saturn'?2.1:1)+(it.id===S.sel?5:0);boxes.push([x-it.R,y-it.R,x+it.R,y+it.R])}
- // подписи без наложений
+ // labels without overlaps
  cx.textBaseline='middle';cx.textAlign='left';
  const order=[sel,earth,...P.slice().reverse()].filter((p,i,a)=>a.indexOf(p)===i);
  for(const p of order){const [x,y]=p.s;if(x<-20||y<-20||x>W+20||y>H+20)continue;
@@ -528,51 +557,53 @@ function drawMap(){
   const on=p===sel,fs=on?17:15;cx.font=`${on?600:500} ${fs}px ${FONT}`;const w=cx.measureText(p.n).width,h=fs*.95,g=p.R+5;
   const C=[[g,-h/2],[-g-w,-h/2],[-w/2,-g-h],[-w/2,g],[g*.75,-g*.75-h],[g*.75,g*.75],[-g*.75-w,-g*.75-h],[-g*.75-w,g*.75],[g+14,-h*1.6],[g+14,h*.6],[-g-14-w,-h*1.6],[-g-14-w,h*.6]];
   const ord=[...new Set([p.lab??0,...C.keys()])];let put=null;
-  for(const i of ord){const X=x+C[i][0],Y=y+C[i][1],b=[X-2,Y-1,X+w+2,Y+h+1];if(b[0]<2||b[2]>W-2||b[1]<2||b[3]>H-2)continue;if(ct_>.4&&[0,.25,.5,.75,1].some(u=>onRing(b[0]+(b[2]-b[0])*u,b[1])||onRing(b[0]+(b[2]-b[0])*u,b[3])))continue;if(boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))continue;put=[i,X,Y,b];break}
+  for(const i of ord){const X=x+C[i][0],Y=y+C[i][1],b=[X-2,Y-1,X+w+2,Y+h+1];if(b[0]<2||b[2]>W-2||b[1]<2||b[3]>H-2)continue;if(boxes.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))continue;put=[i,X,Y,b];break}
   if(!put)continue;p.lab=put[0];boxes.push(put[3]);
-  cx.lineWidth=4;cx.strokeStyle='#0e4350';cx.strokeText(p.n,put[1],put[2]+h/2);cx.fillStyle=on?'#ffd447':'#f3ecd8';cx.fillText(p.n,put[1],put[2]+h/2)}
+  cx.lineWidth=4;cx.strokeStyle='rgba(3,5,10,.85)';cx.strokeText(p.n,put[1],put[2]+h/2);cx.fillStyle=on?'#ffd447':'#eef2f8';cx.fillText(p.n,put[1],put[2]+h/2)}
 }
 
-// ---------- панель ----------
+// ---------- side panel ----------
 const evCache={};
 function nextEvent(p){const day=Math.floor(S.t/864e5),k=evCache[p.id];if(k&&day>=k.a&&day<=k.b)return k.v;
  const t0=new Date(S.t);let v,t;
- try{if(p===earth){const e=A.SearchPlanetApsis(p.id,t0);t=e.time.date;v=[e.kind===0?'Ближе всего к Солнцу':'Дальше всего от Солнца',dfmt.format(t)]}
- else if(p.id==='Mercury'||p.id==='Venus'){const e=A.SearchMaxElongation(p.id,t0);t=e.time.date;v=['Наибольшая элонгация, '+(e.visibility==='morning'?'утренняя':'вечерняя'),dfmt.format(t)]}
- else{t=A.SearchRelativeLongitude(p.id,0,t0).date;v=['Ближайшее противостояние',dfmt.format(t)]}}catch(e){return ['Ближайшее событие','нет данных']}
+ try{if(p===earth){const e=A.SearchPlanetApsis(p.id,t0);t=e.time.date;v=[e.kind===0?'Closest to the Sun':'Farthest from the Sun',dfmt.format(t)]}
+ else if(p.id==='Mercury'||p.id==='Venus'){const e=A.SearchMaxElongation(p.id,t0);t=e.time.date;v=['Greatest elongation, '+(e.visibility==='morning'?'morning':'evening'),dfmt.format(t)]}
+ else{t=A.SearchRelativeLongitude(p.id,0,t0).date;v=['Next opposition',dfmt.format(t)]}}catch(e){return ['Next event','no data']}
  evCache[p.id]={a:day,b:Math.floor(t/864e5)-1,v};return v}
 function look(p,t){const g=A.GeoVector(p.id,t,true),q=A.EquatorFromVector(g),c=A.Constellation(q.ra,q.dec),e=A.Elongation(p.id,t),m=A.Illumination(p.id,t).mag,el=e.elongation,ev=e.visibility==='evening';
- let w=el<12?'теряется в лучах Солнца':el>160?'видна всю ночь':ev?(el>100?'с вечера до глубокой ночи':'вечером'):(el>100?'с позднего вечера до утра':'утром');
- if(el>=12&&m>6.4)w+=', в телескоп';else if(el>=12&&m>5.2)w+=', в бинокль';
+ let w=el<12?'lost in the Sun\'s glare':el>160?'visible all night':ev?(el>100?'from evening until late night':'in the evening'):(el>100?'from late evening until dawn':'before dawn');
+ if(el>=12&&m>6.4)w+=', with a telescope';else if(el>=12&&m>5.2)w+=', with binoculars';
  return {con:CON[c.symbol]||c.name,w,m}}
 const MU=1731.4568;
 function panel(t){
- for(const p of P){const l=p.li;if(p!==earth){const q=look(p,t);p.q=q;l[0].textContent=q.con+', '+q.w}else l[0].textContent='от Солнца '+mkm(p.d);
-  l[1].textContent=p===earth?'мы здесь':mkm(p.e);l[2].textContent=p===earth?'свет идёт '+light(p.d):'свет идёт '+light(p.e);
+ for(const p of P){const l=p.li;if(p!==earth){const q=look(p,t);p.q=q;l[0].textContent=q.con+', '+q.w}else l[0].textContent=mkm(p.d)+' from the Sun';
+  l[1].textContent=p===earth?'we are here':mkm(p.e);l[2].textContent=p===earth?'light takes '+light(p.d):'light takes '+light(p.e);
   l[3].setAttribute('aria-pressed',p.id===S.sel)}
- const p=byId[S.sel],body=[['Диаметр',n0.format(p.d_)+' км'],['Наклон оси',p.ax],['Оборот вокруг оси',p.rt]],s=A.HelioState(p.id,t),se=A.HelioState('Earth',t),sp=Math.hypot(s.vx,s.vy,s.vz)*MU;
+ const p=byId[S.sel],body=[['Diameter',n0.format(p.d_)+' km'],['Axis tilt',p.ax],['One rotation',p.rt]],s=A.HelioState(p.id,t),se=A.HelioState('Earth',t),sp=Math.hypot(s.vx,s.vy,s.vz)*MU;
  $('name').textContent=p.n;let F;
- if(p===earth){const mo=A.GeoVector('Moon',t,false);$('big').textContent=mkm(p.d);$('bigsub').textContent='от Солнца, свет идёт '+light(p.d);
-  F=[['В астрономических единицах',n3.format(p.d)+'\u00a0а.\u00a0е.'],['Скорость по орбите',n1.format(sp)+' км/с'],['До Луны',n0.format(Math.round(mo.Length()*AU/100)*100)+' км'],nextEvent(p),['Солнце в зените над',geo(zenith())],];
-  const dl=zenith()[0],pd=90-Math.abs(dl)-.83,pn=pd+1.66,N=dl>0;F.push(['Полярный день',(N?'севернее ':'южнее ')+n1.format(pd)+'° '+(N?'с.':'ю.')+' ш.'],['Полярная ночь',pn>=90?'нет нигде':(N?'южнее ':'севернее ')+n1.format(pn)+'° '+(N?'ю.':'с.')+' ш.'],...body)}
+ if(p===SUN){$('big').textContent=mkm(earth.d);$('bigsub').textContent=`from Earth, or ${n3.format(earth.d)}\u00a0AU, light takes ${light(earth.d)}`;F=[['Diameter','1,391,400 km, 109 Earths'],['Mass','333,000 Earths'],['Surface','about 5,500 °C'],['Core','about 15 million °C'],['One rotation','25 days at the equator'],['Age','4.6 billion years']]}
+ else if(p===earth){const mo=A.GeoVector('Moon',t,false);$('big').textContent=mkm(p.d);$('bigsub').textContent='from the Sun, light takes '+light(p.d);
+  F=[['In astronomical units',n3.format(p.d)+'\u00a0AU'],['Orbital speed',n1.format(sp)+' km/s'],['To the Moon',n0.format(Math.round(mo.Length()*AU/100)*100)+' km'],nextEvent(p),['Sun overhead at',geo(zenith())],];
+  const dl=zenith()[0],pd=90-Math.abs(dl)-.83,pn=pd+1.66,N=dl>0;F.push(['Midnight sun',(N?'north of ':'south of ')+n1.format(pd)+'° '+(N?'N':'S')],['Polar night',pn>=90?'nowhere':(N?'south of ':'north of ')+n1.format(pn)+'° '+(N?'S':'N')],...body)}
  else{const d=[s.x-se.x,s.y-se.y,s.z-se.z],v=[s.vx-se.vx,s.vy-se.vy,s.vz-se.vz],rr=(d[0]*v[0]+d[1]*v[1]+d[2]*v[2])/len(d)*MU;
-  $('big').textContent=mkm(p.e);$('bigsub').textContent=`от Земли, это ${n3.format(p.e)}\u00a0а.\u00a0е., свет идёт ${light(p.e)}`;
-  F=[['От Солнца',mkm(p.d)+', '+n2.format(p.d)+'\u00a0а.\u00a0е.'],['Скорость по орбите',n1.format(sp)+' км/с'],[rr<0?'Приближается к Земле':'Удаляется от Земли',n1.format(Math.abs(rr))+' км/с'],['Созвездие на небе Земли',p.q.con],['Когда искать',p.q.w],['Звёздная величина',n1.format(p.q.m)],nextEvent(p),['Оборот вокруг Солнца',p.y<700?n0.format(p.y)+' сут':n1.format(p.y/365.25)+' года'],...body]}
+  $('big').textContent=mkm(p.e);$('bigsub').textContent=`from Earth, or ${n3.format(p.e)}\u00a0AU, light takes ${light(p.e)}`;
+  F=[['From the Sun',mkm(p.d)+', '+n2.format(p.d)+'\u00a0AU'],['Orbital speed',n1.format(sp)+' km/s'],[rr<0?'Approaching Earth at':'Moving away from Earth at',n1.format(Math.abs(rr))+' km/s'],['Constellation in our sky',p.q.con],['When to look',p.q.w],['Magnitude',n1.format(p.q.m)],nextEvent(p),['One orbit',p.y<700?n0.format(p.y)+' days':n1.format(p.y/365.25)+' years'],...body]}
  const D=$('facts');while(D.children.length>F.length)D.lastChild.remove();
  F.forEach(([a,b],i)=>{let r=D.children[i];if(!r){r=document.createElement('div');r.append(document.createElement('dt'),document.createElement('dd'));D.append(r)}r.firstChild.textContent=a;r.lastChild.textContent=b});
  const close=P.filter(x=>x!==earth).reduce((a,b)=>a.e<b.e?a:b);
  const live=S.speed==='live'&&!S.paused,np_=near();
- if(np_&&np_!==earth)$('lead').textContent=(live?'Сейчас, если смотреть с Земли, освещено ':'В этот день, если смотреть с Земли, освещено ')+n0.format(A.Illumination(np_.id,t).phase_fraction*100)+'% диска '+np_.g+'.';
- else if(np_)$('lead').textContent=(S.speed==='live'&&!S.paused?'Солнце сейчас в зените над точкой ':'Солнце в зените над точкой ')+geo(zenith());
- else $('lead').textContent=(S.speed==='live'&&!S.paused?'Ближе всех к Земле сейчас ':'В этот день ближе всех к Земле ')+close.n+': '+mkm(close.e)+'.'}
+ if(np_&&np_!==earth)$('lead').textContent=np_===SUN?'The sunlight reaching us now left '+light(earth.d)+' ago.':'Seen from Earth, '+n0.format(A.Illumination(np_.id,t).phase_fraction*100)+'% of '+np_.n+(live?' is lit right now.':' is lit on this date.');
+ else if(np_)$('lead').textContent=(live?'Right now the Sun is overhead at ':'The Sun is overhead at ')+geo(zenith());
+ else $('lead').textContent=(live?'The planet closest to Earth right now is ':'The planet closest to Earth on this date is ')+close.n+', '+mkm(close.e)+' away.';
+ const hr=document.createRange(),q=document.getElementById('space').getBoundingClientRect(),h1=document.querySelector('h1');let R=0,B=0;for(const x of [h1,$('lead')]){hr.selectNodeContents(x);const b=hr.getBoundingClientRect();R=Math.max(R,b.right-q.left);B=Math.max(B,b.bottom-q.top)}headBox=[R+8,B+4]}
 function clock(){const d=new Date(clockT());$('clock').textContent=tfmt.format(d);$('day').textContent=wfmt.format(d);
- $('state').textContent=S.paused?'Пауза':S.speed==='live'?'В реальном времени':S.back?'Время идёт назад':'Время ускорено';
+ $('state').textContent=S.paused?'Paused':S.speed==='live'?'Live':S.back?'Time runs backwards':'Time sped up';
  const i=$('date');if(document.activeElement!==i){const z=n=>String(n).padStart(2,'0');i.value=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}}
 function press(){const g=(id,v)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===String(v))};
- g('scale',S.real);g('side',S.side);const n=near();$('scale').hidden=!!n;$('side').hidden=!n;$('earthbar').hidden=n!==earth;$('ink').setAttribute('aria-pressed',S.ink);$('noon').setAttribute('aria-pressed',S.noon);$('air').setAttribute('aria-pressed',S.air);g('kind',S.kind);credit();$('side').firstChild.textContent=n===earth?'Моё полушарие':'С Земли';$('follow').textContent=n?'К карте':'Вблизи';g('area',S.area);g('speed',S.paused&&S.speed==='live'?'':S.speed);
- $('pause').setAttribute('aria-pressed',S.paused);$('pause').textContent=S.paused?'Пуск':'Пауза';$('back').setAttribute('aria-pressed',S.back);}
+ g('scale',S.real);g('side',S.side);const n=near();$('scale').hidden=!!n;$('side').hidden=!n||n===SUN;$('earthbar').hidden=n!==earth;$('ink').setAttribute('aria-pressed',S.ink);$('noon').setAttribute('aria-pressed',S.noon);$('air').setAttribute('aria-pressed',S.air);g('kind',S.kind);credit();$('side').firstChild.textContent=n===earth?'My hemisphere':'From Earth';$('follow').textContent=n?'Back to map':'Close-up';g('area',S.area);g('speed',S.paused&&S.speed==='live'?'':S.speed);
+ $('pause').setAttribute('aria-pressed',S.paused);$('pause').textContent=S.paused?'Play':'Pause';$('back').setAttribute('aria-pressed',S.back);}
 
-// ---------- управление ----------
+// ---------- controls ----------
 const fit=()=>{const s=cam.s;cam.s=S.real;const z=S.area==='inner'?1.12/f(1.67):1;cam.s=s;return z};
 const HOME=()=>[22,-new Date().getTimezoneOffset()/4];
 function area(a){const p=byId[a];S.area=a;S.follow=!!p;cam.an=null;cam.tx=cam.ty=0;
@@ -580,11 +611,11 @@ function area(a){const p=byId[a];S.area=a;S.follow=!!p;cam.an=null;cam.tx=cam.ty
  dirty=true;press();const b=$('area').querySelector('[aria-pressed=true]'),c=$('area');if(b)c.scrollTo({left:b.offsetLeft-c.clientWidth/2+b.offsetWidth/2,behavior:calm?'auto':'smooth'})}
 const select=id=>{if(near()&&id!==S.area)return area(id);S.sel=id;dirty=true;hot=0;press()};
 const setZoom=z=>{S.zoom=Math.min(400,Math.max(.6,z));if(S.area){S.area='';press()}dirty=true};
-// приближение: вблизи меняет размер глобуса, на карте тянет к точке at (или к выбранной планете) и в конце открывает планету
+// zoom: close up it resizes the globe, on the map it pulls towards point at (or the selected planet) and finally opens it
 function zoomBy(k,at){
  if(near()){if(S.gz*k<.6)return area('all');S.gz=Math.min(near()===earth?ceiling():5,S.gz*k);cam.na=at&&S.gz>1.1?at:null;if(cam.na&&S.side){S.side='';press()}dirty=true;return}
  let id=S.follow?S.sel:null;
- if(at&&!S.follow){let bd=44;for(const h of hits){const d=Math.hypot(h[1]-at[0],h[2]-at[1]);if(d<bd){bd=d;id=h[0];at=[h[1],h[2]]}}cam.an=at;cam.tx=null}
+ if(at&&!S.follow){let bd=44;for(const h of hits){const d=Math.hypot(h[1]-at[0],h[2]-at[1]);if(d<bd&&h[0]!=='Sun'){bd=d;id=h[0];at=[h[1],h[2]]}}cam.an=at;cam.tx=null}
  if(id&&k>1&&S.zoom*k>(S.real?90:9))return area(id);
  setZoom(S.zoom*k)}
 function regz(z){const a=globeR();cam.gz=z;if(!cam.na||!near())return;const b=globeR(),x=cam.na[0]-W/2,y=cam.na[1]-H/2+lift;if(Math.hypot(x,y)>a*.95)return;slide(-x*(1-a/b),-y*(1-a/b),a)}
@@ -607,7 +638,7 @@ function frame(ts){
 function wire(){
  $('list').innerHTML=P.map(p=>`<li><button data-id="${p.id}"><i style="width:${p.r*2}px;height:${p.r*2}px;background:${p.c}"></i><b>${p.n}</b><span></span><small></small><small></small></button></li>`).join('');
  for(const b of $('list').querySelectorAll('button')){const s=b.querySelectorAll('small');byId[b.dataset.id].li=[s[0],b.querySelector('span'),s[1],b];b.onclick=()=>select(b.dataset.id)}
- $('area').insertAdjacentHTML('beforeend',P.map(p=>`<button data-v="${p.id}"><i style="background:${p.c}"></i>${p.n}</button>`).join(''));
+ $('area').insertAdjacentHTML('beforeend',[SUN,...P].map(p=>`<button data-v="${p.id}"><i style="background:${p.c}"></i>${p.n}</button>`).join(''));
  $('scale').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.real=+b.dataset.v;if(S.area)S.zoom=fit();dirty=true;press()};
  $('area').onclick=e=>{const b=e.target.closest('button');if(b)area(b.dataset.v)};
  $('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;S.paused=false;if(v==='live'){S.speed='live';S.back=false;S.t=Date.now()}else S.speed=+v;S.ref=S.t;hot=0;dirty=true;press()};
@@ -617,17 +648,17 @@ function wire(){
  $('side').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.side=b.dataset.v;aimT=performance.now();if(S.side==='home'&&near()===earth)[S.glat,S.glon]=HOME();hot=0;dirty=true;press()};
  $('ink').onclick=()=>{S.ink=!S.ink;dirty=true;press()};$('noon').onclick=()=>{S.noon=!S.noon;dirty=true;press()};$('air').onclick=()=>{S.air=!S.air;dirty=true;press()};
  $('kind').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.kind=b.dataset.v;S.gz=Math.min(S.gz,ceiling());dirty=true;press()};
- $('here').onclick=()=>{const b=$('here');if(!navigator.geolocation){b.textContent='Нет геолокации';return}b.textContent='Ищу…';navigator.geolocation.getCurrentPosition(q=>{b.textContent='Где я';pick({n:'Вы здесь',la:q.coords.latitude,lo:q.coords.longitude,m:6})},()=>{b.textContent='Нет доступа к месту'},{timeout:12000})};
+ $('here').onclick=()=>{const b=$('here');if(!navigator.geolocation){b.textContent='No geolocation';return}b.textContent='Looking…';navigator.geolocation.getCurrentPosition(q=>{b.textContent='Where am I';pick({n:'You are here',la:q.coords.latitude,lo:q.coords.longitude,m:6})},()=>{b.textContent='Location is blocked'},{timeout:12000})};
  const pick=t=>{S.pin={n:t.n,la:t.la,lo:t.lo,cap:t.cap};S.glat=t.la;S.glon=t.lo;cam.na=null;{const b=globeR()/cam.gz,g=6371000/Math.max(t.m||70,finest(t.la,t.lo))/b;S.glat=t.la;S.gz=Math.max(1,g)}S.side='';cam.na=null;aimT=performance.now();$('found').hidden=true;$('find').value=t.n;$('find').blur();if(innerWidth<980)scrollTo({top:0,behavior:calm?'auto':'smooth'});dirty=true;press()};
  const row=(name,small,go)=>{const b=document.createElement('button'),m=document.createElement('small');b.append(name,m);m.textContent=small;b.onclick=go;return b};
  const hunt=()=>{const text=$('find').value.trim(),q=plain(text),box=$('found');box.replaceChildren();if(q.length<2){box.hidden=true;return[]}
   const T=INK.towns||[],hit=[...T.filter(t=>t.q.startsWith(q)||t.q.includes('|'+q)),...T.filter(t=>t.q.includes(q))].filter((t,i,a)=>a.indexOf(t)===i).slice(0,4);
-  for(const t of hit)box.append(row(t.n,t.k,()=>pick(t)));box.append(row('Искать адрес','в OpenStreetMap',()=>address(text)));box.hidden=false;return hit};
- // адреса и места ищет Nominatim: запрос только по нажатию, без автодополнения, так требуют его правила
- const address=async text=>{const box=$('found');box.replaceChildren('Ищу…');box.hidden=false;
-  try{const q=await fetch(CFG.search.url+encodeURIComponent(text));if(!q.ok)throw new Error(q.status);const list=await q.json();box.replaceChildren();if(!list.length)box.append('Ничего не нашлось. Попробуйте добавить город.');
+  for(const t of hit)box.append(row(t.n,t.k,()=>pick(t)));box.append(row('Search addresses','in OpenStreetMap',()=>address(text)));box.hidden=false;return hit};
+ // addresses are looked up by Nominatim: only on demand, never as you type, as its policy asks
+ const address=async text=>{const box=$('found');box.replaceChildren('Searching…');box.hidden=false;
+  try{const q=await fetch(CFG.search.url+encodeURIComponent(text));if(!q.ok)throw new Error(q.status);const list=await q.json();box.replaceChildren();if(!list.length)box.append('Nothing found. Try adding the city.');
    for(const p of list.slice(0,5)){const [name,...rest]=String(p.display_name).split(', '),bb=(p.boundingbox||[]).map(Number),span=bb.length===4?Math.max((bb[1]-bb[0])*111e3,(bb[3]-bb[2])*111e3*Math.cos(p.lat*RAD)):500;
-    box.append(row(name,rest.slice(0,3).join(', '),()=>pick({n:name,la:+p.lat,lo:+p.lon,m:Math.max(.8,span/Math.min(W,H)*1.4)})))}}catch(e){console.error(e);box.replaceChildren('Поиск адресов сейчас не отвечает.')}};
+    box.append(row(name,rest.slice(0,3).join(', '),()=>pick({n:name,la:+p.lat,lo:+p.lon,m:Math.max(.8,span/Math.min(W,H)*1.4)})))}}catch(e){console.error(e);box.replaceChildren('Address search is not responding right now.')}};
  $('find').oninput=hunt;$('find').onkeydown=e=>{if(e.key==='Enter'){const h=hunt(),q=plain(e.target.value.trim());if(h[0]&&(h[0].q.startsWith(q)||h[0].q.includes('|'+q)))pick(h[0]);else if(q.length>1)address(e.target.value.trim())}};
  $('follow').onclick=()=>{if(innerWidth<980)scrollTo({top:0,behavior:calm?'auto':'smooth'});area(near()?'all':S.sel)};
  $('z-in').onclick=()=>{if(!near()&&!S.follow){S.follow=true;cam.an=null;cam.tx=cam.ty=0}zoomBy(near()===earth?2:1.6)};$('z-out').onclick=()=>zoomBy(near()===earth?.5:1/1.5);
@@ -645,17 +676,17 @@ function wire(){
  const up=e=>{if(pt.delete(e.pointerId)&&moved<=6&&e.type==='pointerup'&&!near()){let best=null,bd=28;for(const h of hits){const d=Math.hypot(h[1]-e.offsetX,h[2]-e.offsetY);if(d<bd){bd=d;best=h[0]}}if(best)best===S.sel?area(best):select(best)}pinch=0};
  cv.onpointerup=cv.onpointercancel=up;
  cv.onkeydown=e=>{const k=e.key;if(k==='+'||k==='=')zoomBy(1.3);else if(k==='-')zoomBy(1/1.3);else if(near()){const D={ArrowLeft:[0,-6],ArrowRight:[0,6],ArrowUp:[6,0],ArrowDown:[-6,0]}[k]?.map(q=>q/cam.gz);if(!D)return;S.side='';S.glat=cam.glat=Math.min(89,Math.max(-89,cam.glat+D[0]));S.glon=cam.glon+=D[1];press()}else if(k==='ArrowLeft')S.yaw-=.1;else if(k==='ArrowRight')S.yaw+=.1;else if(k==='ArrowUp')S.tilt=Math.max(0,S.tilt-.08);else if(k==='ArrowDown')S.tilt=Math.min(1.45,S.tilt+.08);else return;e.preventDefault();dirty=true};
- const size=()=>{const r=cv.parentElement.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);base=Math.min(W/2-6,(H/2-(innerWidth<980?24:4))/.82)/1.2;dirty=true};
- const ro=new ResizeObserver(size);ro.observe(cv.parentElement);size();
+ const size=()=>{const r=cv.parentElement.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);const big=wideScreen(),tools=document.querySelector('.tools').offsetHeight,head=document.querySelector('header').offsetHeight;T0=big?40:head*.7;B0=big?tools-20:50;document.documentElement.style.setProperty('--tb',tools+'px');base=Math.min(W/2-14,((H-T0-B0)/2)/.84)/1.06;dirty=true};
+ const ro=new ResizeObserver(size);ro.observe(cv.parentElement);ro.observe(document.querySelector('.tools'));ro.observe(document.querySelector('header'));size();
  document.fonts?.ready.then(()=>{dirty=true});
  document.addEventListener('visibilitychange',()=>{dirty=true;hot=0})}
 
 function start(d){
- if(!A){$('lead').textContent='Не загрузился модуль расчёта орбит. Проверьте соединение и обновите страницу.';return}
+ if(!A){$('lead').textContent='The orbit engine did not load. Check your connection and reload the page.';return}
  if(d&&byId[d.sel])Object.assign(S,d);if(S.area==='earth')S.area='Earth';if(near())np=near();
  if(S.speed==='live'&&!S.paused)S.t=Date.now();
- cam.s=S.real;cam.zoom=S.zoom;cam.g=near()?1:0;cam.gz=S.gz;cam.glat=S.glat;cam.glon=S.glon;ROT=A.Rotation_EQJ_ECL();INV=A.Rotation_ECL_EQJ();wire();press();glStart();if(near()===earth)inkLoad();requestAnimationFrame(frame)}
-// адрес страницы запоминает место: #широта/долгота/приближение
+ cam.s=S.real;cam.zoom=S.zoom;cam.g=near()?1:0;cam.gz=S.gz;cam.glat=S.glat;cam.glon=S.glon;ROT=A.Rotation_EQJ_ECL();INV=A.Rotation_ECL_EQJ();wire();press();glStart();skyStart();if(near()===earth)inkLoad();requestAnimationFrame(frame)}
+// the page address remembers the place: #latitude/longitude/zoom
 function fromLink(){const m=location.hash.match(/^#(-?[\d.]+)\/(-?[\d.]+)\/([\d.]+)$/);if(!m)return null;return {sel:'Earth',area:'Earth',side:'',glat:Math.max(-89,Math.min(89,+m[1])),glon:+m[2],gz:Math.max(1,+m[3])}}
 let linkText='';setInterval(()=>{const t=near()===earth&&S.gz>1.3?`#${S.glat.toFixed(5)}/${(((S.glon+180)%360+360)%360-180).toFixed(5)}/${S.gz.toFixed(1)}`:'';if(t!==linkText){linkText=t;try{history.replaceState(null,'',t||location.pathname+location.search)}catch(e){}}},1200);
 start(fromLink());

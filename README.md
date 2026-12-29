@@ -1,47 +1,74 @@
-# Солнечная система сейчас
+# Solar system now
 
-Карта Солнечной системы в реальном времени: орбиты, глобусы планет и подробная карта Земли по открытым снимкам. Всё считается в браузере, сервер не нужен.
+A real-time map of the solar system: orbits, planet globes and a detailed map of Earth made from open imagery. Everything is calculated in the browser, no server is needed.
 
-## Как выложить на GitHub Pages
+## Publishing on GitHub Pages
 
-1. Создайте на GitHub пустой публичный репозиторий, например `solar-map`.
-2. В папке с этими файлами выполните:
+1. Create an empty public repository on GitHub, for example `solar-map`.
+2. In the folder with these files run:
 
    ```
    git init -b main
    git add .
    git commit -m "Solar map"
-   git remote add origin https://github.com/ВАШ-ЛОГИН/solar-map.git
+   git remote add origin https://github.com/YOUR-LOGIN/solar-map.git
    git push -u origin main
    ```
 
-3. В репозитории откройте Settings -> Pages, выберите Deploy from a branch, ветку `main` и папку `/ (root)`, нажмите Save.
-4. Через минуту-другую сайт откроется по адресу `https://ВАШ-ЛОГИН.github.io/solar-map/`.
+3. In the repository open Settings -> Pages, choose Deploy from a branch, the `main` branch and the `/ (root)` folder, then press Save.
+4. In a minute or two the site opens at `https://YOUR-LOGIN.github.io/solar-map/`.
 
-## Как проверить у себя
+To update the site later, replace the files and run `git add .`, `git commit -m "Update"`, `git push`.
 
-Двойным щелчком `index.html` открывать не стоит: браузер не даст странице читать соседние файлы. Запустите в папке `python3 -m http.server` и откройте http://localhost:8000.
+## Running it locally
 
-## Если снимки не загружаются
+Opening `index.html` with a double click will not work, because the browser does not let the page read the files next to it. Run `python3 -m http.server` in the folder and open http://localhost:8000.
 
-Под картой появится строка «Не отвечает источник» с названием. Карта при этом продолжит работать на встроенной мозаике NASA (1,2 км на пиксель). Адреса всех источников собраны в `config.js`.
+## If the imagery does not load
 
-## Финляндия
+A "Not responding" line with the name of the source appears under the map. The map keeps working on the built-in NASA mosaic (1.2 km per pixel). All source addresses are in `config.js`.
 
-Аэросъёмка Maanmittauslaitos открыта, но требует бесплатный ключ. Впишите его в `MML_KEY` в начале `config.js`. В публичном репозитории ключ увидят все, поэтому при злоупотреблении удалите его и создайте новый.
+## Finland
 
-## Источники и условия
+Aerial photos from Maanmittauslaitos are open but need a free key. Put it in `MML_KEY` at the top of `config.js`. In a public repository everyone can see the key, so if it gets abused, delete it and create a new one.
 
-| Что | Источник | Условия |
+## What is real and what is schematic
+
+- Planet positions, the lit side of every planet, axis tilt and rotation are calculated for the chosen moment.
+- The background shows real stars down to magnitude 8 and the outline of the Milky Way.
+- Planet and Sun sizes on the overview are enlarged so they can be seen. The asteroid belt is drawn schematically.
+- Clouds are from the last full UTC day. In daylight they are photographed. Where there was no daylight they are worked out from infrared temperature, so low warm cloud can be missed and very cold ground can pass for cloud.
+
+## Sources and terms
+
+| What | Source | Terms |
 | --- | --- | --- |
-| Положения планет | Astronomy Engine 2.1.19 | MIT |
-| Снимки, 10 м | EOxCloudless 2025, EOX IT Services | CC BY-NC-SA 4.0, только некоммерческое использование |
-| Аэросъёмка | IGN France, swisstopo, basemap.at, PNOA/IGN España, USGS, GSI Japan | нужна подпись источника |
-| Схема улиц и поиск адресов | OpenStreetMap, Nominatim | ODbL, правила использования серверов OSMF |
-| Подписи на снимке | EOX, данные OpenStreetMap | нужна подпись источника |
-| Облака | NASA GIBS, спутник NOAA-20 | открытые данные |
-| Встроенная мозаика и огни городов | NASA Blue Marble, NASA GIBS | открытые данные |
-| Границы и города | Natural Earth | общественное достояние |
-| Карты планет | Solar System Scope; Нептун: ItzImcool, Celestia, NASA/JPL | CC BY 4.0, уменьшены, у Марса поправлен цвет |
+| Planet positions | Astronomy Engine 2.1.19 | MIT |
+| Stars and Milky Way outline | d3-celestial by Olaf Frohn | BSD 3-Clause, notice below |
+| Imagery, 10 m | EOxCloudless 2025, EOX IT Services | CC BY-NC-SA 4.0, non-commercial use only |
+| Aerial photos | IGN France, swisstopo, basemap.at, PNOA/IGN España, USGS, GSI Japan | source credit required |
+| Street map and address search | OpenStreetMap, Nominatim | ODbL, OSMF server usage policies |
+| Labels on the imagery | EOX, OpenStreetMap data | source credit required |
+| Clouds, photographed and infrared | NASA GIBS, NOAA-20 and Suomi NPP satellites | open data |
+| Built-in mosaic and city lights | NASA Blue Marble, NASA GIBS | open data |
+| Borders and cities | Natural Earth | public domain |
+| Sun and planet maps | Solar System Scope; Neptune: ItzImcool, Celestia, NASA/JPL | CC BY 4.0, scaled down, Mars colour corrected |
 
-Подписи под картой обязательны, не удаляйте их. Для коммерческого проекта смените мозаику на версию 2016 года (CC BY 4.0), как написано в `config.js`.
+The credits under the map are required, please keep them. For a commercial project switch the mosaic to the 2016 version (CC BY 4.0) as described in `config.js`.
+
+### d3-celestial licence
+
+```
+Copyright (c) 2015, Olaf Frohn
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright notice, this list of conditions and the following disclaimer in the documentation and/or other materials provided with the distribution.
+
+3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
