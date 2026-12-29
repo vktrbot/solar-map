@@ -1,6 +1,6 @@
 # Solar system now
 
-A real-time map of the solar system: orbits, planet globes and a detailed map of Earth made from open imagery. Everything is calculated in the browser, no server is needed.
+A real-time map of the solar system: orbits, planet globes, a detailed map of Earth made from open imagery, live clouds, satellites, the aurora forecast and the sky over your place. Everything is calculated in the browser, no server is needed.
 
 ## Publishing on GitHub Pages
 
@@ -37,19 +37,34 @@ Aerial photos from Maanmittauslaitos are open but need a free key. Put it in `MM
 - Planet positions, the lit side of every planet, axis tilt and rotation are calculated for the chosen moment.
 - The background shows real stars down to magnitude 8 and the outline of the Milky Way.
 - Planet and Sun sizes on the overview are enlarged so they can be seen. The asteroid belt is drawn schematically.
-- Clouds are from the last full UTC day. In daylight they are photographed. Where there was no daylight they are worked out from infrared temperature, so low warm cloud can be missed and very cold ground can pass for cloud.
+- Live clouds are infrared pictures from five geostationary weather satellites, usually 20 to 60 minutes old, turned into temperature. Low warm cloud can be missed and very cold ground can pass for cloud. The polar regions and other dates use the NOAA-20 satellite's last full UTC day.
+- Satellites are shown only if the public tracking catalogue has a recent orbit measurement for them: within 3 days for low orbits, 14 days for high ones. Between measurements the position is calculated with SGP4, normally good to a few kilometres.
+- The aurora layer is NOAA's OVATION forecast for the next hour or so. The glow is smooth, real curtains are not.
+- My sky and the ISS passes are calculated for the chosen place. Times are in the time zone of your device. Passes are predictions, check them again on the day.
+
+## Limits of the live sources
+
+- CelesTrak allows one download of each group every 2 hours. The page keeps the data in the browser cache and never asks more often. If several devices share one internet address, some of them may be refused for a while.
+- EUMETSAT's map service is for personal and non-commercial use unless you agree otherwise with them. To turn it off, delete the two Meteosat entries in `liveClouds` in `config.js`.
 
 ## Sources and terms
 
 | What | Source | Terms |
 | --- | --- | --- |
 | Planet positions | Astronomy Engine 2.1.19 | MIT |
-| Stars and Milky Way outline | d3-celestial by Olaf Frohn | BSD 3-Clause, notice below |
+| Stars, constellation lines, Milky Way outline | d3-celestial by Olaf Frohn | BSD 3-Clause, notice below |
 | Imagery, 10 m | EOxCloudless 2025, EOX IT Services | CC BY-NC-SA 4.0, non-commercial use only |
 | Aerial photos | IGN France, swisstopo, basemap.at, PNOA/IGN España, USGS, GSI Japan | source credit required |
 | Street map and address search | OpenStreetMap, Nominatim | ODbL, OSMF server usage policies |
 | Labels on the imagery | EOX, OpenStreetMap data | source credit required |
-| Clouds, photographed and infrared | NASA GIBS, NOAA-20 and Suomi NPP satellites | open data |
+| Live clouds | GOES (NOAA) and Himawari-9 (JMA) through NASA GIBS | open data |
+| Live clouds, Europe, Africa, Indian Ocean | Meteosat-12 and Meteosat-9, EUMETSAT EUMETView | credit "© EUMETSAT" required, personal and non-commercial use |
+| Temperature scale of the Meteosat pictures | Hurrix by aunai-org | MIT |
+| Clouds of past days and polar regions | NASA GIBS, NOAA-20 and Suomi NPP satellites | open data |
+| Satellite orbits | CelesTrak, from the US Space Force catalogue | CelesTrak usage policy |
+| Orbit model | satellite.js 7.2.0 | MIT |
+| Spare source for the ISS | wheretheiss.at | free, no key |
+| Aurora and Kp index | NOAA Space Weather Prediction Center | public domain |
 | Built-in mosaic and city lights | NASA Blue Marble, NASA GIBS | open data |
 | Borders and cities | Natural Earth | public domain |
 | Sun and planet maps | Solar System Scope; Neptune: ItzImcool, Celestia, NASA/JPL | CC BY 4.0, scaled down, Mars colour corrected |
@@ -71,4 +86,30 @@ Redistribution and use in source and binary forms, with or without modification,
 3. Neither the name of the copyright holder nor the names of its contributors may be used to endorse or promote products derived from this software without specific prior written permission.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+### satellite.js licence
+
+```
+MIT License
+
+Copyright (C) 2013 Shashwat Kandadai, UCSC Jack Baskin School of Engineering
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```

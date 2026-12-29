@@ -26,18 +26,55 @@ window.MAP = {
     url: 'https://tiles.maps.eox.at/wmts/1.0.0/overlay_bright_3857/default/g/{z}/{y}/{x}.png',
     credit: 'Labels: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, rendering by <a href="https://maps.eox.at">EOX</a>'
   },
-  // Daily photos of the whole Earth, the daytime clouds come from here
+  // Daily photos of the whole Earth: clouds of past dates and of the polar regions
   clouds: {
     name: 'NASA GIBS', max: 9,
     url: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_CorrectedReflectance_TrueColor/default/{date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg',
     archive: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/{date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg',
-    credit: 'Clouds: <a href="https://www.earthdata.nasa.gov/gibs">NASA GIBS</a>, NOAA-20 satellite,'
+    credit: '<a href="https://www.earthdata.nasa.gov/gibs">NASA GIBS</a>, NOAA-20 satellite,'
   },
   // Infrared temperature, used for clouds where there was no daylight, such as the polar night
   nightClouds: {
     name: 'NASA infrared', max: 9,
     url: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA20_Brightness_Temp_BandI5_Night/default/{date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.png',
     archive: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_Brightness_Temp_BandI5_Night/default/{date}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.png'
+  },
+  // Live clouds: infrared pictures from geostationary satellites. lon is where each one hangs over the equator, step the minutes between pictures.
+  // kelvin turns the grey levels 0, 15, 30 ... 255 of the EUMETSAT pictures back into temperature. The numbers are from
+  // https://github.com/aunai-org/Hurrix (MIT), fitted there against the calibrated GOES-19 and Himawari-9.
+  liveClouds: [
+    { name: 'GOES-West', source: 'NASA GIBS live', lon: -137.2, step: 10, max: 6,
+      tiles: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-West_ABI_Band13_Clean_Infrared/default/{time}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png',
+      times: ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/GOES-West_ABI_Band13_Clean_Infrared/default/GoogleMapsCompatible_Level6/all/{from}--{to}.xml'] },
+    { name: 'GOES-East', source: 'NASA GIBS live', lon: -75.2, step: 10, max: 6,
+      tiles: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/GOES-East_ABI_Band13_Clean_Infrared/default/{time}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png',
+      times: ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/GOES-East_ABI_Band13_Clean_Infrared/default/GoogleMapsCompatible_Level6/all/{from}--{to}.xml'] },
+    { name: 'Himawari-9', source: 'NASA GIBS live', lon: 140.7, step: 10, max: 6,
+      tiles: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/Himawari_AHI_Band13_Clean_Infrared/default/{time}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png',
+      times: ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/1.0.0/Himawari_AHI_Band13_Clean_Infrared/default/GoogleMapsCompatible_Level6/all/{from}--{to}.xml'] },
+    { name: 'Meteosat-12', source: 'EUMETSAT', lon: 0, step: 10, raw: true, reach: 70,
+      wms: 'https://view.eumetsat.int/geoserver/ows', layer: 'mtg_fd:ir105_hrfi',
+      times: ['https://view.eumetsat.int/geoserver/gwc/service/wmts?service=WMTS&version=1.0.0&request=DescribeDomains&layer=mtg_fd:ir105_hrfi',
+        'https://view.eumetsat.int/geoserver/mtg_fd/ir105_hrfi/ows?service=WMS&version=1.3.0&request=GetCapabilities'],
+      kelvin: [195, 201.9, 210, 217, 223.1, 228.4, 234.4, 240.9, 247.5, 254.5, 260.8, 267.1, 273.1, 278.7, 284.4, 290.8, 300.1, 307.6] },
+    { name: 'Meteosat-9', source: 'EUMETSAT', lon: 45.5, step: 15, reach: 77,
+      wms: 'https://view.eumetsat.int/geoserver/ows', layer: 'msg_iodc:ir108',
+      times: ['https://view.eumetsat.int/geoserver/gwc/service/wmts?service=WMTS&version=1.0.0&request=DescribeDomains&layer=msg_iodc:ir108',
+        'https://view.eumetsat.int/geoserver/msg_iodc/ir108/ows?service=WMS&version=1.3.0&request=GetCapabilities'],
+      kelvin: [299.7, 296.2, 291.4, 285.8, 281.3, 277, 271.9, 266, 260.5, 254.9, 249.5, 244.6, 239.7, 234.4, 228.1, 221.4, 213.8, 199.1] }
+  ],
+  liveCredit: ['GOES (NOAA) and Himawari (JMA) via <a href="https://www.earthdata.nasa.gov/gibs">NASA GIBS</a>', 'Meteosat © <a href="https://view.eumetsat.int">EUMETSAT</a> 2026'],
+  // Orbits. Policy: https://celestrak.org/usage-policy.php (one download per group every 2 hours, the page keeps them in the browser cache).
+  satellites: {
+    url: 'https://celestrak.org/NORAD/elements/gp.php?GROUP={group}&FORMAT=csv',
+    iss: 'https://api.wheretheiss.at/v1/satellites/25544/tles', // spare source for the ISS alone
+    credit: 'Satellites: <a href="https://celestrak.org">CelesTrak</a>'
+  },
+  // Aurora forecast and the Kp index from NOAA's Space Weather Prediction Center
+  aurora: {
+    name: 'NOAA aurora', credit: 'Aurora: <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast">NOAA SWPC</a>',
+    url: 'https://services.swpc.noaa.gov/json/ovation_aurora_latest.json',
+    kp: 'https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json'
   },
   // Aerial photos sharp enough to show single houses. zone is the country outline in e/zones.json
   aerial: [
