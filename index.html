@@ -193,8 +193,8 @@ h3{margin:0;font-weight:500;font-size:20px}h4{margin:18px 0 0;font-weight:500;fo
 
 <script src="astronomy.browser.min.js"></script>
 <!-- raise the number after ?v= together with every update of these files, so that browsers do not mix old and new ones -->
-<script src="satellite.min.js?v=6"></script>
-<script src="config.js?v=6"></script>
+<script src="satellite.min.js?v=7"></script>
+<script src="config.js?v=7"></script>
 <script>
 {
 const $=i=>document.getElementById(i), A=window.Astronomy, AU=149597870.7, TAU=Math.PI*2, RAD=Math.PI/180;
@@ -366,11 +366,19 @@ const dots=()=>dense(),mpp=()=>6371000/globeR(); // metres per screen pixel
 
 // loading: tiles nearest the centre first, stale requests are dropped
 const tally={},memo=new Map(),queue=[];let running=0;
-const pump=()=>{while(running<14&&queue.length){const t=queue.pop();if(!t.live()){t.drop();continue}running++;t.run().finally(()=>{running--;pump()})}};
-let poke=0;const wake=()=>{if(!poke)poke=setTimeout(()=>{poke=0;pump()},0)};
-function remote(src,url,live){let b=memo.get(url);if(b){memo.delete(url);memo.set(url,b);const t=queue.find(t=>t.url===url);if(t)t.live=live;return b}
- wake();b=new Promise(done=>queue.push({url,live,drop:()=>{memo.delete(url);done(null)},run:()=>new Promise(end=>{const i=new Image();i.crossOrigin='anonymous';const c=tally[src]||(tally[src]={ok:0,bad:0});
-  i.onload=()=>{c.ok++;i.decode().catch(()=>0).then(()=>{done(i);end();credit()})};i.onerror=()=>{c.bad++;memo.delete(url);done(null);end();credit()};i.src=url})}));
+const host={},door=n=>host[n]||(host[n]={run:0,hold:0,fails:0,again:0}),WIDTH=8; // at most this many requests at a time to one server
+const pump=()=>{const now=performance.now();let next=Infinity;
+ for(let i=queue.length-1;i>=0&&running<18;i--){const t=queue[i];if(!t.live()){queue.splice(i,1);t.drop();continue}}
+ for(;running<18;){let best=-1;for(let i=queue.length-1;i>=0;i--){const t=queue[i],h=door(t.server),at=Math.max(h.hold,t.after);if(at>now){next=Math.min(next,at);continue}if(h.run<(h.fails?2:WIDTH)&&(best<0||t.rank>queue[best].rank))best=i}
+  if(best<0)break;const t=queue.splice(best,1)[0],h=door(t.server);running++;h.run++;t.run().finally(()=>{running--;h.run--;pump()})}
+ if(next<Infinity)wake(next-now+5)};
+let poke=0,pokeAt=0;const wake=(ms=0)=>{const at=performance.now()+ms;if(poke&&pokeAt<=at)return;clearTimeout(poke);pokeAt=at;poke=setTimeout(()=>{poke=0;pump()},ms)};
+// tries: how often to ask again when the server refuses; rank: who goes first
+function remote(src,url,live,{tries=1,rank=1}={}){let b=memo.get(url);if(b){memo.delete(url);memo.set(url,b);const t=queue.find(t=>t.url===url);if(t){t.live=live;t.rank=Math.max(t.rank,rank)}return b}
+ const server=url.split('/')[2],c=tally[src]||(tally[src]={ok:0,bad:0,wait:0});if(!c.wait)c.wait=0;wake();
+ b=new Promise(done=>{const t={url,live,server,rank,after:0,n:0,drop:()=>{if(t.n){c.wait--;credit()}memo.delete(url);done(null)},run:()=>new Promise(end=>{const i=new Image();i.crossOrigin='anonymous';
+  i.onload=()=>{const h=door(server);h.fails=0;h.hold=0;c.ok++;if(t.n)c.wait--;i.decode().catch(()=>0).then(()=>{done(i);end();credit()})};
+  i.onerror=()=>{const h=door(server),now=performance.now();t.n++;if(t.n<tries){if(t.n===1)c.wait++;h.fails++;h.hold=now+Math.min(6e3,350*2**Math.min(5,h.fails))*(.8+.4*Math.random());t.after=now+Math.min(15e3,900*2**(t.n-1));queue.push(t)}else{if(t.n>1)c.wait--;c.bad++;memo.delete(url);done(null)}end();credit()};i.src=url})};queue.push(t)});
  memo.set(url,b);while(memo.size>420)memo.delete(memo.keys().next().value);return b}
 const fill=(t,z,x,y)=>t.replace('{z}',z).replace('{x}',x).replace('{y}',y);
 const blank=im=>{try{const c=document.createElement('canvas');c.width=c.height=6;const g=c.getContext('2d');g.drawImage(im,0,0,6,6);const d=g.getImageData(0,0,6,6).data;let lo=255,hi=0;for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++){lo=Math.min(lo,d[i+k]);hi=Math.max(hi,d[i+k])}return lo>250||hi<4}catch(e){return false}};
@@ -380,26 +388,28 @@ const LAND='180018003e007f00ffe0fde0f8807f007fc05fc07fc03f007f803fc03ee01c60',fi
 const stock=new Map();
 function block(z,x,y){const k=z+'-'+x+'-'+y;let b=stock.get(k);stock.delete(k);if(!b){b=picture('e/'+k+'.jpg');b.then(i=>{if(!i)stock.delete(k)})}stock.set(k,b);while(stock.size>10)stock.delete(stock.keys().next().value);return b}
 async function nasa(z,x,y,size){ // piece [image, x, y, width] for a tile of any level
- let k=Math.min(z,7);for(;;){const f=2**(k-z),X=x*size*f,Y=y*size*f,i=Math.floor(X/2048),j=Math.floor(Y/2048);if(k===7&&!fineAt(i,j)){k=6;continue}const im=await block(k,i,j);return im&&[im,X-i*2048,Y-j*2048,size*f]}}
+ let k=Math.min(z,7);for(;;){const f=2**(k-z),X=x*size*f,Y=y*size*f,i=Math.floor(X/2048),j=Math.floor(Y/2048);if(k===7&&!fineAt(i,j)){k=6;continue}const im=await block(k,i,j);return im&&[im,X-i*2048,Y-j*2048,size*f,Math.min(z,k)]}}
 
 // aerial photos of some countries: zones.json knows where they exist
 let zones=null;const inside=(rings,x,y)=>rings.some(p=>{let c=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)if((p[i+1]>y)!==(p[j+1]>y)&&x<(p[j]-p[i])*(y-p[i+1])/(p[j+1]-p[i+1])+p[i])c=!c;return c});
 const tileLL=(z,x,y)=>[(x/2**z-.5)*360e3,Math.atan(Math.sinh((.5-y/2**z)*TAU))/RAD*1e3];
 function aerial(z,x,y){if(!zones)return null;const pts=[[.5,.5],[0,0],[1,0],[0,1],[1,1]].map(([a,b])=>tileLL(z,x+a,y+b));return (CFG.aerial||[]).find(a=>zones[a.zone]&&pts.every(q=>inside(zones[a.zone],q[0],q[1])))||null}
-async function photo(z,x,y,live){
+async function photo(z,x,y,live,rank=3){
  if(z<=7)return nasa(z,x,y,2048);
- if(z>=14){const a=aerial(z,x,y);if(a){const k=Math.max(0,z-a.max),im=await remote(a.name,fill(a.url,z-k,x>>k,y>>k),live),s=256/2**k;if(im&&!blank(im)){seenSrc.add(a);return [im,(x%2**k)*s,(y%2**k)*s,s]}if(!live())return null}}
- const k=Math.max(0,z-CFG.satellite.max),im=await remote(CFG.satellite.name,fill(CFG.satellite.url,z-k,x>>k,y>>k),live),s=256/2**k;
- if(im){seenSrc.add(CFG.satellite);return [im,(x%2**k)*s,(y%2**k)*s,s]}
+ if(z>=14){const a=aerial(z,x,y);if(a){const k=Math.max(0,z-a.max),im=await remote(a.name,fill(a.url,z-k,x>>k,y>>k),live,{tries:2,rank}),s=256/2**k;if(im&&!blank(im)){seenSrc.add(a);return [im,(x%2**k)*s,(y%2**k)*s,s,z-k]}if(!live())return null}}
+ const k=Math.max(0,z-CFG.satellite.max),im=await remote(CFG.satellite.name,fill(CFG.satellite.url,z-k,x>>k,y>>k),live,{tries:9,rank}),s=256/2**k;
+ if(im){seenSrc.add(CFG.satellite);return [im,(x%2**k)*s,(y%2**k)*s,s,z-k]}
  return live()?nasa(z,x,y,256):null}
-const plain256=c=>async(z,x,y,live)=>{const im=await remote(c.name,fill(typeof c.url==='function'?c.url():c.url,z,x,y),live);return im&&[im,0,0,256]};
+// what to show until the sharp pieces arrive: the built-in mosaic, then Sentinel-2 at a sixty-fourth and an eighth of the detail
+const under=z=>z<=7?[]:[...new Set([7,z-6,z-3])].filter(l=>l>=7&&l<z).map(l=>[l,l===7?(x,y)=>nasa(7,x,y,256):(x,y,live)=>photo(l,x,y,live,l===z-6?5:4)]);
+const plain256=(c,how)=>async(z,x,y,live)=>{const im=await remote(c.name,fill(typeof c.url==='function'?c.url():c.url,z,x,y),live,how);return im&&[im,0,0,256]};
 const seenSrc=new Set();
 // a layer: the visible piece of the Mercator map; X, Y, w, h in pixels of a world N wide
 const PIECE=512,scrap=document.createElement('canvas');scrap.width=scrap.height=PIECE;const scrapG=scrap.getContext('2d',{willReadFrequently:true});
 let soonT=0;const soon=(ms=90)=>{if(!soonT)soonT=setTimeout(()=>{soonT=0;dirty=true},ms)}; // new pieces are shown together, not one frame each
 class Sheet{
  constructor(unit){this.unit=unit;this.cv=document.createElement('canvas');this.alt=document.createElement('canvas');this.job=0;this.o=1;this.reset()}
- reset(){this.redo=false;this.tex=null;this.N=0;this.on=false;this.fresh=false;this.todo=[];this.a=0;this.at=0;this.key='';this.left=0;this.done=false}
+ reset(){this.grid=null;this.redo=false;this.tex=null;this.N=0;this.on=false;this.fresh=false;this.todo=[];this.a=0;this.at=0;this.key='';this.left=0;this.done=false}
  hide(){this.on=false;this.a=0}
  where(){let o=turnOf(cam.glon)-this.X/this.N;o-=Math.round(o-this.w/this.N/2);return [o,mercY(cam.glat)-this.Y/this.N,this.N/this.w,this.N/this.h]}
  send(){gl.activeTexture(gl.TEXTURE0+this.unit);
@@ -415,6 +425,8 @@ class Sheet{
  put(p,dx,dy,T,clear){ // draw a piece into the kept copy and queue it for the graphics card
   const g=this.g,k=p[3]/T;if(clear)g.clearRect(dx,dy,T,T);g.drawImage(p[0],p[1],p[2],p[3],p[3],dx,dy,T,T);if(this.mask)this.mask.put(p,dx,dy,T);
   for(let y=Math.max(0,dy);y<Math.min(this.h,dy+T);y+=PIECE)for(let x=Math.max(0,dx);x<Math.min(this.w,dx+T);x+=PIECE)this.todo.push([p,k,dx,dy,x,y,Math.min(PIECE,this.w-x,dx+T-x),Math.min(PIECE,this.h-y,dy+T-y)])}
+ had(i,j,T,N){ // the poorest detail level the previous picture has inside this cell
+  const g=this.past;if(!g)return 0;let m=99;for(const [a,b] of [[.5,.5],[.02,.02],[.98,.02],[.02,.98],[.98,.98]]){let x=(i+a)*T/N;const y=(j+b)*T/N;x-=Math.floor(x-g.X/g.N);const c=Math.floor(x*g.N/g.T)-g.i0,d=Math.floor(y*g.N/g.T)-g.j0;m=Math.min(m,c>=0&&d>=0&&c<g.cols&&d<g.rows?g.q[d*g.cols+c]:0)}return m}
  fit(v,r,q){ // q: key, dpr, min, max, cap, get
   let z=Math.min(q.max,Math.round(Math.log2(r*q.dpr*TAU*Math.max(.2,Math.cos(cam.glat*RAD))/256)+q.bias));
   while(z>=q.min&&Math.max(v[2]-v[0],v[3]-v[1])*256*2**z>q.cap)z--;
@@ -424,14 +436,18 @@ class Sheet{
   if(this.key!==q.key){const soft=q.soft&&this.key&&this.N;this.key=q.key;this.at=0;if(soft)this.redo=true;else{this.N=0;this.a=0}}
   if(this.N===N&&!this.redo){let o=c-this.X/N;o-=Math.round(o-this.w/N/2);if((this.w===N||o+v[0]>=0&&o+v[2]<=this.w/N+1e-12)&&v[1]*N>=this.Y-1&&v[3]*N<=this.Y+this.h+1){this.on=!!this.tex;return}}
   const wait=Math.abs(Math.log(S.gz/cam.gz))>.4?700:quick()?260:120;if(now-this.at<wait)return this.later(wait);this.at=now;this.redo=false;
-  const W_=(v[2]-v[0])*N,H_=(v[3]-v[1])*N,mx=Math.max(0,Math.min(.2*W_,(q.cap-W_)/2)),my=Math.max(0,Math.min(.2*H_,(q.cap-H_)/2));
+  const W_=(v[2]-v[0])*N,H_=(v[3]-v[1])*N,mx=Math.max(0,Math.min((q.under&&z>7?.1:.2)*W_,(q.cap-W_)/2)),my=Math.max(0,Math.min((q.under&&z>7?.1:.2)*H_,(q.cap-H_)/2));
   const all=W_+2*mx>=N,X=all?0:Math.floor((c+v[0])*N-mx),X1=all?N:Math.ceil((c+v[2])*N+mx),Y=Math.max(0,Math.floor(v[1]*N-my)),Y1=Math.min(N,Math.ceil(v[3]*N+my)),n=this.alt,w=Math.max(1,X1-X),h=Math.max(1,Y1-Y);
   n.width=w;n.height=h;const g=this.g=n.getContext('2d',{willReadFrequently:true});this.old=false;
-  if(this.N){const k=N/this.N,o=Math.round(((X+X1)/2-(this.X+this.w/2)*k)/N)*N;if(k<40&&k>1/40){g.drawImage(this.cv,this.X*k+o-X,this.Y*k-Y,this.w*k,this.h*k);this.old=true}} // keep showing the old piece while the new one loads
+  if(this.N){const k=N/this.N,o=Math.round(((X+X1)/2-(this.X+this.w/2)*k)/N)*N;if(k<40&&k>1/40){g.drawImage(this.cv,this.X*k+o-X,this.Y*k-Y,this.w*k,this.h*k);this.old=true}}this.past=this.old?this.grid:null; // keep showing the old piece while the new one loads
   this.alt=this.cv;this.cv=n;Object.assign(this,{N,X,Y,w,h,z,fresh:true,todo:[],done:false});if(this.mask)this.mask.start(this);const job=++this.job,live=()=>job===this.job,T=q.size?q.size(z):256,m=N/T,list=[];LAB.sweep();
-  for(let i=Math.floor(X/T);i*T<X1;i++)for(let j=Math.floor(Y/T);j*T<Y1;j++)list.push([i,j,Math.hypot((i+.5)*T-(X+X1)/2,(j+.5)*T-(Y+Y1)/2)]);
+  const i0=Math.floor(X/T),j0=Math.floor(Y/T),cols=Math.ceil(X1/T)-i0,rows=Math.ceil(Y1/T)-j0,G=this.grid={X,N,T,i0,j0,cols,rows,q:new Uint8Array(cols*rows)};
+  for(let i=i0;i*T<X1;i++)for(let j=j0;j*T<Y1;j++){list.push([i,j,Math.hypot((i+.5)*T-(X+X1)/2,(j+.5)*T-(Y+Y1)/2)]);if(q.under)G.q[(j-j0)*cols+i-i0]=Math.min(z-1,this.had(i,j,T,N))}
+  const lay=(p,i,j)=>{const n=(j-j0)*cols+i-i0,l=p[4]??z;if(q.under&&l<=G.q[n])return;G.q[n]=l;this.put(p,i*T-X,j*T-Y,T,q.clear)};
+  if(q.under)for(const [l,get] of q.under(z)){const f=2**(z-l),seen_=new Set();for(const [i,j] of list){if(G.q[(j-j0)*cols+i-i0]>=l)continue;const a=Math.floor(i/f),b=Math.floor(j/f),key=a+' '+b;if(seen_.has(key))continue;seen_.add(key);
+    get(((a%2**l)+2**l)%2**l,b,live).then(p=>{if(!live()||!p)return;const e=p[3]/f;for(let j=Math.max(j0,b*f);j<Math.min(j0+rows,(b+1)*f);j++)for(let i=Math.max(i0,a*f);i<Math.min(i0+cols,(a+1)*f);i++)lay([p[0],p[1]+(i-a*f)*e,p[2]+(j-b*f)*e,e,Math.min(l,p[4]??l)],i,j);soon()})}}
   list.sort((a,b)=>b[2]-a[2]);this.left=list.length; // the queue is taken from the end, so the nearest go last
-  for(const [i,j] of list)q.get(z,((i%m)+m)%m,j,live).then(p=>{if(!live())return;this.left--;if(p)this.put(p,i*T-X,j*T-Y,T,q.clear);if(!this.left)this.done=true;soon()});
+  for(const [i,j] of list)q.get(z,((i%m)+m)%m,j,live).then(p=>{if(!live())return;this.left--;if(p)lay(p,i,j);if(!this.left)this.done=true;soon()});
   dirty=true}
 }
 // where the daylight photo exists, softened towards its edge once here instead of for every pixel of every frame
@@ -454,8 +470,8 @@ function cloudDay(){const now=Date.now(),t=Math.min(S.t,now-864e5);return t<Date
 let cloudKey=null;
 function detail(r){
  const v=seen(r),big=Math.max(W,H),osm=S.kind==='osm',m=6371000/r;
- if(osm)PHOTO.fit(v,r,{key:'osm',dpr:1,bias:.35,min:3,max:CFG.scheme.max,cap:Math.max(1100,Math.ceil(big*2.2)),get:plain256(CFG.scheme)});
- else PHOTO.fit(v,r,{key:'sat',dpr:dots(),bias:-.1,min:5,max:aerialHere()?.max??CFG.satellite.max,cap:Math.min(4096,Math.max(1536,Math.ceil(big*dots()*1.6))),size:z=>z<=7?2048:256,get:photo});
+ if(osm)PHOTO.fit(v,r,{key:'osm',dpr:1,bias:.35,min:3,max:CFG.scheme.max,cap:Math.max(1100,Math.ceil(big*2.2)),get:plain256(CFG.scheme,{tries:5,rank:3})});
+ else PHOTO.fit(v,r,{key:'sat',dpr:dots(),bias:-.1,min:5,max:aerialHere()?.max??CFG.satellite.max,cap:Math.min(4096,Math.max(1536,Math.ceil(big*dots()*1.6))),size:z=>z<=7?2048:256,get:photo,under});
  const fast=typeof S.speed==='number'&&!S.paused&&S.speed>.05;if(!fast)cloudKey=cloudDay();
  CLOUD.o=COLD.o=1-ramp(cam.gz,5,14);
  if(S.air&&!osm&&cloudKey&&CLOUD.o>0&&!seeking()){const c=CFG.clouds,recent=Date.now()-Date.parse(cloudKey)<60*864e5,now=cloudsLive()?GEO.list:null,base=plain256({name:c.name,url:(recent?c.url:c.archive).replace('{date}',cloudKey)});
@@ -463,7 +479,7 @@ function detail(r){
   CLOUD.fit(v,r,{key:cloudKey+(now?'polar'+now.map(q=>q.name).sort():''),dpr:dots(),bias:TOUCH?-.9:-.4,min:2,max:c.max,cap:Math.min(TOUCH?2048:3072,Math.max(2048,Math.ceil(big*dots()*1.3))),get:now?async(z,x,y,live)=>covered(z,x,y)?null:base(z,x,y,live):base});if(CLOUD.on)EDGE.send();
   const f=CFG.nightClouds;if(f||now){const polar=f&&{name:f.name,max:f.max,url:(recent?f.url:f.archive).replace('{date}',cloudKey)};
    COLD.fit(v,r,{key:now?GEO.key+cloudKey:cloudKey,soft:!!now,clear:true,dpr:dots(),bias:TOUCH?-.8:-.6,min:2,max:!COLD.warm?2:now?7:f.max,cap:Math.min(TOUCH?2048:2560,Math.max(2048,Math.ceil(big*dots()*1.2))),get:joined(now||[],polar)})}}else{CLOUD.hide();COLD.hide()}
- if(S.ink&&!osm&&m<420&&m>156543*Math.cos(cam.glat*RAD)/2**CFG.labels.max/2.8)TAGS.fit(v,r,{key:'tags',dpr:1,bias:.35,min:7,max:CFG.labels.max,cap:Math.max(1100,Math.ceil(big*2.2)),clear:true,get:plain256(CFG.labels)});else TAGS.hide();
+ if(S.ink&&!osm&&m<420&&m>156543*Math.cos(cam.glat*RAD)/2**CFG.labels.max/2.8)TAGS.fit(v,r,{key:'tags',dpr:1,bias:.35,min:7,max:CFG.labels.max,cap:Math.max(1100,Math.ceil(big*2.2)),clear:true,get:plain256(CFG.labels,{tries:7,rank:2})});else TAGS.hide();
  credit()}
 const aerialAt=(la,lo)=>{const n=2**16;return aerial(16,Math.floor(turnOf(lo)*n),Math.floor(mercY(la)*n))},aerialHere=()=>aerialAt(cam.glat,cam.glon);
 const finest=(la,lo)=>{if(S.kind==='osm')return .35;const a=aerialAt(la,lo);return !a?4:a.max<17?.9:a.max>19?.12:.3}; // the finest metres per pixel worth showing
@@ -478,7 +494,7 @@ function credit(){const box=$('credit');let t='';
    if(CLOUD.on)a.push((now?'Polar clouds':'Clouds')+': '+CFG.clouds.credit+' '+dfmt.format(new Date(cloudKey+'T12:00:00Z')))}
   if(glow()&&S.kind!=='osm'&&cam.gz<30)a.push(CFG.aurora.credit);if(moving()&&cam.gz<160&&shown().length)a.push(CFG.satellites.credit)
   if(TAGS.on&&!dead(CFG.labels.name))a.push(CFG.labels.credit);
-  const off=[CFG.satellite,CFG.scheme,CFG.clouds,CFG.nightClouds,CFG.labels,...(CFG.aerial||[]),...[...new Set((CFG.liveClouds||[]).map(c=>c.source))].map(name=>({name}))].filter(c=>c&&dead(c.name)).map(c=>c.name);if(AUR.fail&&S.aur)off.push('NOAA aurora');if(S.sat&&GROUPS.some(g=>S.fleet[g[0]]&&FLEET[g[0]]?.fail))off.push('CelesTrak');if(off.length)a.push('<b>Not responding: '+off.join(', ')+'</b>');t=a.join('. ')}
+  const off=[CFG.satellite,CFG.scheme,CFG.clouds,CFG.nightClouds,CFG.labels,...(CFG.aerial||[]),...[...new Set((CFG.liveClouds||[]).map(c=>c.source))].map(name=>({name}))].filter(c=>c&&dead(c.name)).map(c=>c.name);if(AUR.fail&&S.aur)off.push('NOAA aurora');if(S.sat&&GROUPS.some(g=>S.fleet[g[0]]&&FLEET[g[0]]?.fail))off.push('CelesTrak');if(off.length)a.push('<b>Not responding: '+off.join(', ')+'</b>');const late=S.kind==='osm'?CFG.scheme:CFG.satellite;if(PHOTO.on&&tally[late.name]?.wait>0)a.push(`<b>${late.name} server is busy, the picture gets sharper as it answers</b>`);t=a.join('. ')}
  if(t!==creditText){creditText=t;box.innerHTML=t}} // text comes only from config.js
 // borders and labels
 const INK={};
@@ -729,8 +745,8 @@ const iso=t=>new Date(t).toISOString().slice(0,19)+'Z',LEVEL=2*Math.PI*6378137;
 const LAB={n:0,wait:new Map(),up:null,
  heard(m){if(m.tally){const c=tally[m.tally]||(tally[m.tally]={ok:0,bad:0});m.ok?c.ok++:c.bad++;return}const w=LAB.wait.get(m.id);LAB.wait.delete(m.id);if(w)w.done(m.out)},
  start(){return LAB.up||(LAB.up=new Promise(done=>{
-   const plainly=()=>{const e=document.createElement('script');e.src='clouds.js?v=6';e.onload=()=>{window.CloudLab.listen(LAB.heard);done({ask:(id,ask)=>window.CloudLab.work(id,ask).then(out=>LAB.heard({id,out})),stop:l=>l.forEach(window.CloudLab.stop)})};e.onerror=()=>done(null);document.head.append(e)};
-   try{if(!new OffscreenCanvas(1,1).getContext('2d'))throw 0;const w=new Worker('clouds.js?v=6');w.onmessage=e=>LAB.heard(e.data);w.onerror=e=>{console.error(e.message||'clouds.js');for(const [,q] of LAB.wait)q.done(null);LAB.wait.clear()};done({ask:(id,ask)=>w.postMessage({id,ask}),stop:l=>w.postMessage({stop:l})})}catch(e){plainly()}}))},
+   const plainly=()=>{const e=document.createElement('script');e.src='clouds.js?v=7';e.onload=()=>{window.CloudLab.listen(LAB.heard);done({ask:(id,ask)=>window.CloudLab.work(id,ask).then(out=>LAB.heard({id,out})),stop:l=>l.forEach(window.CloudLab.stop)})};e.onerror=()=>done(null);document.head.append(e)};
+   try{if(!new OffscreenCanvas(1,1).getContext('2d'))throw 0;const w=new Worker('clouds.js?v=7');w.onmessage=e=>LAB.heard(e.data);w.onerror=e=>{console.error(e.message||'clouds.js');for(const [,q] of LAB.wait)q.done(null);LAB.wait.clear()};done({ask:(id,ask)=>w.postMessage({id,ask}),stop:l=>w.postMessage({stop:l})})}catch(e){plainly()}}))},
  async ask(ask,live){const q=await LAB.start();if(!q||!live())return null;const id=++LAB.n;return new Promise(done=>{LAB.wait.set(id,{done,live});q.ask(id,ask)})},
  async sweep(){const l=[];for(const [id,w] of LAB.wait)if(!w.live()){l.push(id);LAB.wait.delete(id);w.done(null)}if(l.length)(await LAB.start())?.stop(l)}};
 const joined=(list,polar)=>async(z,x,y,live)=>{const b=await LAB.ask({list,polar,z,x,y},live);return b&&[b,0,0,256]};
@@ -755,7 +771,7 @@ const cloudAge=()=>{const t=GEO.list.map(s=>s.slot);return [Date.now()-Math.max(
 // ---------- the sky over your place ----------
 const SV={az:180,alt:32,fov:96},vc={...SV};let SKY=null,seen_=null;
 const isSky=()=>S.area==='sky';
-async function skyLoad(){if(SKY)return;SKY={lines:[],stars:[]};try{const q=await fetch('sky.json?v=6'),j=await q.json(),v=(a,b)=>spot(b,a);SKY={lines:j.lines.map(([n,rank,x,y,L])=>({n,rank,c:v(x,y),L:L.map(l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push(v(l[i]/100,l[i+1]/100));return o})})),stars:j.stars.map(([n,x,y,m])=>({n,m,v:v(x,y)}))};dirty=true}catch(e){console.error(e)}}
+async function skyLoad(){if(SKY)return;SKY={lines:[],stars:[]};try{const q=await fetch('sky.json?v=7'),j=await q.json(),v=(a,b)=>spot(b,a);SKY={lines:j.lines.map(([n,rank,x,y,L])=>({n,rank,c:v(x,y),L:L.map(l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push(v(l[i]/100,l[i+1]/100));return o})})),stars:j.stars.map(([n,x,y,m])=>({n,m,v:v(x,y)}))};dirty=true}catch(e){console.error(e)}}
 const watcher=()=>new A.Observer(place?.la||0,place?.lo||0,0);
 const altAz=(id,t,o)=>{const T=A.MakeTime(new Date(t)),q=A.Equator(id,T,o,true,true),h=A.Horizon(T,o,q.ra,q.dec,null);return {alt:h.altitude,az:h.azimuth}};
 const sunAlt=(t,o)=>altAz('Sun',t,o).alt;
