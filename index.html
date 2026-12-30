@@ -193,8 +193,8 @@ h3{margin:0;font-weight:500;font-size:20px}h4{margin:18px 0 0;font-weight:500;fo
 
 <script src="astronomy.browser.min.js"></script>
 <!-- raise the number after ?v= together with every update of these files, so that browsers do not mix old and new ones -->
-<script src="satellite.min.js?v=5"></script>
-<script src="config.js?v=5"></script>
+<script src="satellite.min.js?v=6"></script>
+<script src="config.js?v=6"></script>
 <script>
 {
 const $=i=>document.getElementById(i), A=window.Astronomy, AU=149597870.7, TAU=Math.PI*2, RAD=Math.PI/180;
@@ -235,7 +235,7 @@ function orbits(){ // one full orbit around the chosen date
  orbitAt=S.t}
 
 // ---------- map ----------
-const cv=$('sky'),cx=cv.getContext('2d');let headBox=[0,0],W=0,H=0,T0=0,B0=0,base=1,lift=0,hits=[];const wideScreen=()=>innerWidth>=980; // T0, B0: height covered by the title and the controls
+const cv=$('sky'),cx=cv.getContext('2d');let headKey='',headBox=[0,0],W=0,H=0,T0=0,B0=0,base=1,lift=0,hits=[];const wide980=matchMedia('(min-width:980px)'),wideScreen=()=>wide980.matches; // T0, B0: height covered by the title and the controls
 const L30=Math.log(1+4*30.07);
 const f=r=>(1-cam.s)*Math.log(1+4*r)/L30+cam.s*r/30.07;
 const world=(v,r)=>{const k=r?f(r)/r:0;return [v[0]*k,v[1]*k,v[2]*k]};
@@ -271,11 +271,11 @@ const geo=([a,o])=>n1.format(Math.abs(a))+'°\u00a0'+(a<0?'S':'N')+', '+n1.forma
 const gc=document.createElement('canvas');let gl=null,U,TX={},sharpOn={},np=earth; // np: the body shown close up
 const FS=`#version 300 es
 precision highp float;
-uniform vec2 uC;uniform float uR,uF,uE,uL,uG;uniform mat3 uM;uniform vec3 uS;uniform vec4 uA,uW,uX,uY,uH;uniform vec4 uO;uniform vec2 uN;uniform float uB,uZ,uP,uJ;uniform float uQa;uniform sampler2D uD,uK,uQ,uT,uV,uI,uJr,uAu;out vec4 o;
+uniform vec2 uC;uniform float uR,uF,uE,uL,uG;uniform mat3 uM;uniform vec3 uS;uniform vec4 uA,uW,uX,uY,uH;uniform vec4 uO;uniform vec2 uN;uniform float uB,uZ,uP,uJ;uniform float uQa;uniform sampler2D uD,uK,uQ,uT,uV,uI,uJr,uAu,uMk;out vec4 o;
 vec4 ring(float rho){float u=(rho-1.17361)/1.16556;vec4 t=texture(uQ,vec2(u,.5));return u>0.&&u<1.?t:vec4(0.);} // ring radii in Saturn radii
 vec2 sh;                                              // offset from the screen centre as a fraction of the world width (Mercator)
-vec4 pick(sampler2D m,vec4 w,float o){vec2 t=(sh+w.xy)*w.zw;return o>0.&&t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.?textureLod(m,t,0.)*o:vec4(0.);}
-float lens(vec2 d){vec2 t=(sh+d+uX.xy)*uX.zw;if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)return 1.;vec4 v=textureLod(uV,t,0.);return smoothstep(.01,.035,max(v.r,max(v.g,v.b)));} // is there a daylight photo here
+vec4 pick(sampler2D m,vec4 w,float o){vec2 t=(sh+w.xy)*w.zw;if(w.z<1.00001)t.x=fract(t.x);return o>0.&&t.x>0.&&t.x<1.&&t.y>0.&&t.y<1.?textureLod(m,t,0.)*o:vec4(0.);}
+float lens(){vec2 t=(sh+uX.xy)*uX.zw;if(uX.z<1.00001)t.x=fract(t.x);if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)return 1.;return textureLod(uMk,t,0.).r;} // is there a daylight photo here
 void main(){
  vec2 p=(gl_FragCoord.xy-uC)/uR;vec3 V=uM*vec3(0.,0.,1.),O=uM*vec3(p,0.);
  vec3 a=vec3(O.xy,O.z/uF),v=normalize(vec3(V.xy,V.z/uF)),m=a-v*dot(a,v);      // map the flattened globe onto a unit sphere
@@ -296,7 +296,7 @@ void main(){
   if(uO.y+uO.w>0.){
    vec4 v=pick(uV,uX,uO.y),ir=pick(uJr,uH,uO.w);
    float shot=smoothstep(.14,.6,min(v.r,min(v.g,v.b))-.75*min(day.r,min(day.g,day.b))),seen=0.; // clouds photographed in daylight
-   if(uO.y>0.){seen=lens(vec2(0.));for(int i=0;i<8;i++){float w=float(i)*.785398;seen+=lens(vec2(cos(w),sin(w))*.0042)+lens(vec2(cos(w+.4),sin(w+.4))*.0021);}seen=smoothstep(.45,1.,seen/17.);} // fades out near the edge of the photo
+   if(uO.y>0.){seen=lens();} // fades out near the edge of the photo
    float cold=0.;if(ir.a>.02){seen*=1.-ir.g/ir.a;                          // elsewhere: tops colder than the ground should be
     float K=180.+160.*ir.r/ir.a,la=degrees(asin(clamp(e.z,-1.,1.))),su=degrees(asin(clamp(uS.z,-1.,1.))),a1=la-su,a2=la-.4*su;
     float land=302.-.0058*a1*a1-13.*smoothstep(.5,.8,min(day.r,min(day.g,day.b))),sea=max(271.5,301.-.0062*a2*a2);sea=mix(sea,250.,smoothstep(68.,78.,abs(la))*step(la*su,0.));
@@ -339,7 +339,7 @@ function glStart(){
  const pr=gl.createProgram();
  for(const [t,s] of [[gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0.,1.);}'],[gl.FRAGMENT_SHADER,FS]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.error(gl.getShaderInfoLog(o));gl=null;return}gl.attachShader(pr,o)}
  gl.linkProgram(pr);gl.useProgram(pr);gl.bindVertexArray(gl.createVertexArray());
- U=Object.fromEntries(['uC','uR','uF','uE','uL','uG','uM','uS','uA','uD','uK','uQ','uT','uV','uI','uJr','uAu','uQa','uH','uW','uX','uY','uO','uN','uB','uZ','uP','uJ'].map(n=>[n,gl.getUniformLocation(pr,n)]));gl.uniform1i(U.uD,0);gl.uniform1i(U.uK,1);gl.uniform1i(U.uQ,2);gl.uniform1i(U.uT,4);gl.uniform1i(U.uV,5);gl.uniform1i(U.uI,6);gl.uniform1i(U.uJr,7);gl.uniform1i(U.uAu,8);glA={};
+ U=Object.fromEntries(['uC','uR','uF','uE','uL','uG','uM','uS','uA','uD','uK','uQ','uT','uV','uI','uJr','uAu','uMk','uQa','uH','uW','uX','uY','uO','uN','uB','uZ','uP','uJ'].map(n=>[n,gl.getUniformLocation(pr,n)]));gl.uniform1i(U.uD,0);gl.uniform1i(U.uK,1);gl.uniform1i(U.uQ,2);gl.uniform1i(U.uT,4);gl.uniform1i(U.uV,5);gl.uniform1i(U.uI,6);gl.uniform1i(U.uJr,7);gl.uniform1i(U.uAu,8);gl.uniform1i(U.uMk,9);glA={};EDGE.tex=null;EDGE.stale=true;
  TX={};sharpOn={};for(const q of SHEETS)q.reset();
  picture('earth-day-small.jpg').then(i=>TX.Earth||put('Earth',i));picture('earth-mask.jpg').then(i=>TX.mask||put('mask',i));picture('saturn-ring.png').then(i=>put('ring',i));sharpOn.Sun=1;picture('sun.jpg').then(i=>put('Sun',i));
  picture('planets-small.jpg').then(i=>{if(i)P.filter(p=>p!==earth).forEach((p,n)=>{if(TX[p.id])return;const c=document.createElement('canvas');c.width=512;c.height=256;c.getContext('2d').drawImage(i,0,256*n,512,256,0,0,512,256);put(p.id,c)})});
@@ -356,7 +356,13 @@ const ready=p=>gl&&TX[p.id]&&TX.mask&&(p.id!=='Saturn'||TX.ring), wide=p=>p.id==
 const CFG=window.MAP||{};
 const ramp=(x,a,b)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)},turnOf=lon=>((lon/360+.5)%1+1)%1;
 const mercY=la=>.5-Math.atanh(Math.sin(Math.min(85.05,Math.max(-85.05,la))*RAD))/TAU;
-const dots=()=>Math.min(3,devicePixelRatio||1),mpp=()=>6371000/globeR(); // metres per screen pixel
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+const PACE={q:TOUCH?.7:1,till:0,ms:16,n:0,soft:false},quick=()=>performance.now()<PACE.till,rush=(ms=220)=>{PACE.till=Math.max(PACE.till,performance.now()+ms)},keen=()=>quick()?PACE.q:1;
+function pace(ts,gap){ // called for every frame drawn while something moves
+ if(!quick()){if(PACE.soft){PACE.soft=false;dirty=true}return}if(!PACE.soft){PACE.soft=true;PACE.n=0;PACE.ms=16;return}
+ if(gap>0&&gap<400){PACE.ms+=(gap-PACE.ms)*.2;PACE.n++;if(PACE.ms>24&&PACE.n>5&&PACE.q>.4){PACE.q=Math.max(.4,PACE.q*.8);PACE.n=0;PACE.ms=16}else if(PACE.ms<13&&PACE.n>90&&PACE.q<1){PACE.q=Math.min(1,PACE.q*1.15);PACE.n=0}}}
+const dense=()=>{const d=devicePixelRatio||1;if(!TOUCH||!screen.width)return Math.min(3,d);const w=(innerWidth>innerHeight?Math.max:Math.min)(screen.width,screen.height);return Math.min(3,d,Math.max(1,d*w/innerWidth*1.05))};
+const dots=()=>dense(),mpp=()=>6371000/globeR(); // metres per screen pixel
 
 // loading: tiles nearest the centre first, stale requests are dropped
 const tally={},memo=new Map(),queue=[];let running=0;
@@ -364,7 +370,7 @@ const pump=()=>{while(running<14&&queue.length){const t=queue.pop();if(!t.live()
 let poke=0;const wake=()=>{if(!poke)poke=setTimeout(()=>{poke=0;pump()},0)};
 function remote(src,url,live){let b=memo.get(url);if(b){memo.delete(url);memo.set(url,b);const t=queue.find(t=>t.url===url);if(t)t.live=live;return b}
  wake();b=new Promise(done=>queue.push({url,live,drop:()=>{memo.delete(url);done(null)},run:()=>new Promise(end=>{const i=new Image();i.crossOrigin='anonymous';const c=tally[src]||(tally[src]={ok:0,bad:0});
-  i.onload=()=>{c.ok++;done(i);end();credit()};i.onerror=()=>{c.bad++;memo.delete(url);done(null);end();credit()};i.src=url})}));
+  i.onload=()=>{c.ok++;i.decode().catch(()=>0).then(()=>{done(i);end();credit()})};i.onerror=()=>{c.bad++;memo.delete(url);done(null);end();credit()};i.src=url})}));
  memo.set(url,b);while(memo.size>420)memo.delete(memo.keys().next().value);return b}
 const fill=(t,z,x,y)=>t.replace('{z}',z).replace('{x}',x).replace('{y}',y);
 const blank=im=>{try{const c=document.createElement('canvas');c.width=c.height=6;const g=c.getContext('2d');g.drawImage(im,0,0,6,6);const d=g.getImageData(0,0,6,6).data;let lo=255,hi=0;for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++){lo=Math.min(lo,d[i+k]);hi=Math.max(hi,d[i+k])}return lo>250||hi<4}catch(e){return false}};
@@ -388,44 +394,56 @@ async function photo(z,x,y,live){
  return live()?nasa(z,x,y,256):null}
 const plain256=c=>async(z,x,y,live)=>{const im=await remote(c.name,fill(typeof c.url==='function'?c.url():c.url,z,x,y),live);return im&&[im,0,0,256]};
 const seenSrc=new Set();
-// infrared tiles are coloured by temperature, 180 to 340 K in 255 steps (NASA's VIIRS_Brightness_Temp_BandI5 colormap); turn the colour back into a number
-const WARMTH='00001601021b03042004072605092b060b30080d35090f3a0a12400b14450d164a0e184f0f1a54101c59121f5f13216414236915246a17256b18266c19276d1b276e1c286f1d29701f2a72202b73212c74222d75242e76252e77262f7828307929317a2a327b2c337c2d337d2e347e2f357f313680323781333882343883363984373a85383b86393c873b3c883c3d893d3e8a3f3f8a403f8b42408b44418c45418c47428c49438d4b448d4c448d4e458e50468e51468f53478f55488f5648905849905a4a905c4a915d4b915f4c91614c91634d92644e92664f92684f926a50936b51936d51936f52937153947253947454947655947856957956957b57957d58957f5996815996835a96845b96865c97885c978a5d978c5e978d5f988f5f989160989261989461989562979663979763979964979a65969b66969c66969e67969f6895a06895a16995a36a95a46a94a56b94a66c94a76c93a86d93a96e93aa6e92ab6f92ac7091ad7191ae7191af7290b07390b17390b2748fb3758fb4758eb5768eb6778eb7778db8788db9798dba798cbb7a8cbc7a8bbd7b8bbe7c8bbf7c8ac07d8ac17e8ac27e89c37f89c47f88c58088c68289c78389c8858ac9868bca888bcb898ccc8b8cce8d8dcf8e8ed0908ed1918fd29390d39490d49691d59791d69992d79b93d89d95d9a096daa298dba499dca69bdda89cdeab9edfad9fe0afa0e1b1a2e2b3a3e3b5a5e4b8a6e5baa8e6bca9e7beaae8c0ace9c2adeac5afebc7b0ecc9b1edcbb3eecdb4eecfb5efd1b7f0d3b8f1d6baf2d8bbf3dabcf4dcbef5debff6e1c1f8e3c2f9e6c4fae8c6fbebc7fdedc9fef0cafff2ccfff2cdfff3cefff3cffff4d0fff4d1fff5d2fff5d3fff6d4fff6d5fff7d6fff7d7fff8d9fff8dafff8dbfff9dcfff9ddfffadefffadffffbe0fffbe1fffbe2fffbe3fffbe4fffbe5fffbe6fffbe7fffbe8fffce8fffce9fffceafffcebfffcecfffcedfffdedfffdeefffdeffffdf0fffdf1fffdf2fffef2fffef3fffef4fffef5fffef6fffef7fffff7fffff8fffff9fffffafffffbfffffcfffffdfffffeffffff';let lut=null;const baked=new WeakMap();
-function warmth(im){let c=baked.get(im);if(c)return c;if(!lut){lut=new Map();for(let i=0;i<255;i++)lut.set(parseInt(WARMTH.substr(i*6,6),16),i)}
- c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,256,256);const d=g.getImageData(0,0,256,256),q=d.data;let last=-1,val=-1;
- for(let i=0;i<q.length;i+=4){const key=q[i+3]<128?-1:q[i]<<16|q[i+1]<<8|q[i+2];if(key!==last){last=key;val=key<0?-1:lut.get(key)??-1}if(val<0)q[i+3]=0;else{q[i]=val;q[i+1]=q[i+2]=0;q[i+3]=255}}
- g.putImageData(d,0,0);baked.set(im,c);return c}
-
-const warmSteps=im=>{const d=warmth(im).getContext('2d').getImageData(0,0,256,256).data,o=new Uint8Array(65536);for(let i=0;i<65536;i++)if(d[4*i+3])o[i]=Math.max(1,d[4*i]);return o};
-
 // a layer: the visible piece of the Mercator map; X, Y, w, h in pixels of a world N wide
+const PIECE=512,scrap=document.createElement('canvas');scrap.width=scrap.height=PIECE;const scrapG=scrap.getContext('2d',{willReadFrequently:true});
+let soonT=0;const soon=(ms=90)=>{if(!soonT)soonT=setTimeout(()=>{soonT=0;dirty=true},ms)}; // new pieces are shown together, not one frame each
 class Sheet{
  constructor(unit){this.unit=unit;this.cv=document.createElement('canvas');this.alt=document.createElement('canvas');this.job=0;this.o=1;this.reset()}
- reset(){this.redo=false;this.tex=null;this.N=0;this.on=false;this.up=false;this.a=0;this.at=0;this.upAt=0;this.key=''}
+ reset(){this.redo=false;this.tex=null;this.N=0;this.on=false;this.fresh=false;this.todo=[];this.a=0;this.at=0;this.key='';this.left=0;this.done=false}
  hide(){this.on=false;this.a=0}
  where(){let o=turnOf(cam.glon)-this.X/this.N;o-=Math.round(o-this.w/this.N/2);return [o,mercY(cam.glat)-this.Y/this.N,this.N/this.w,this.N/this.h]}
- send(now){this.up=false;this.upAt=now;gl.activeTexture(gl.TEXTURE0+this.unit);if(!this.tex)this.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,this.cv);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
-  for(const [k,x] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,x);this.on=true}
+ send(){gl.activeTexture(gl.TEXTURE0+this.unit);
+  if(this.fresh){this.fresh=false;if(!this.tex)this.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.tex);
+   if(this.old){gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,this.cv);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false)}
+   else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,this.w,this.h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+   for(const [k,x] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,this.w===this.N?gl.REPEAT:gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,x);this.on=true}
+  else gl.bindTexture(gl.TEXTURE_2D,this.tex);
+  const end=performance.now()+(quick()?3:9);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
+  while(this.todo.length&&performance.now()<end){const [p,k,dx,dy,cx0,cy0,w,h]=this.todo.shift();scrapG.clearRect(0,0,w,h);scrapG.drawImage(p[0],p[1]+(cx0-dx)*k,p[2]+(cy0-dy)*k,w*k,h*k,0,0,w,h);gl.texSubImage2D(gl.TEXTURE_2D,0,cx0,cy0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,scrap)}
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);if(this.todo.length)soon(30)}
  later(ms){clearTimeout(this.timer);this.timer=setTimeout(()=>{dirty=true},ms)}
+ put(p,dx,dy,T,clear){ // draw a piece into the kept copy and queue it for the graphics card
+  const g=this.g,k=p[3]/T;if(clear)g.clearRect(dx,dy,T,T);g.drawImage(p[0],p[1],p[2],p[3],p[3],dx,dy,T,T);if(this.mask)this.mask.put(p,dx,dy,T);
+  for(let y=Math.max(0,dy);y<Math.min(this.h,dy+T);y+=PIECE)for(let x=Math.max(0,dx);x<Math.min(this.w,dx+T);x+=PIECE)this.todo.push([p,k,dx,dy,x,y,Math.min(PIECE,this.w-x,dx+T-x),Math.min(PIECE,this.h-y,dy+T-y)])}
  fit(v,r,q){ // q: key, dpr, min, max, cap, get
   let z=Math.min(q.max,Math.round(Math.log2(r*q.dpr*TAU*Math.max(.2,Math.cos(cam.glat*RAD))/256)+q.bias));
   while(z>=q.min&&Math.max(v[2]-v[0],v[3]-v[1])*256*2**z>q.cap)z--;
   if(z<q.min||cam.g<1)return this.hide();
   const now=performance.now(),c=turnOf(cam.glon),N=256*2**z;
-  if(this.up){if(now-this.upAt>130||!this.left)this.send(now);else this.later(140)}
+  if(this.N&&(this.fresh||this.todo.length))this.send();
   if(this.key!==q.key){const soft=q.soft&&this.key&&this.N;this.key=q.key;this.at=0;if(soft)this.redo=true;else{this.N=0;this.a=0}}
-  if(this.N===N&&!this.redo){let o=c-this.X/N;o-=Math.round(o-this.w/N/2);if(o+v[0]>=0&&o+v[2]<=this.w/N+1e-12&&v[1]*N>=this.Y-1&&v[3]*N<=this.Y+this.h+1){this.on=!!this.tex;return}}
-  const wait=Math.abs(Math.log(S.gz/cam.gz))>.4?700:170;if(now-this.at<wait)return this.later(wait);this.at=now;this.redo=false;
+  if(this.N===N&&!this.redo){let o=c-this.X/N;o-=Math.round(o-this.w/N/2);if((this.w===N||o+v[0]>=0&&o+v[2]<=this.w/N+1e-12)&&v[1]*N>=this.Y-1&&v[3]*N<=this.Y+this.h+1){this.on=!!this.tex;return}}
+  const wait=Math.abs(Math.log(S.gz/cam.gz))>.4?700:quick()?260:120;if(now-this.at<wait)return this.later(wait);this.at=now;this.redo=false;
   const W_=(v[2]-v[0])*N,H_=(v[3]-v[1])*N,mx=Math.max(0,Math.min(.2*W_,(q.cap-W_)/2)),my=Math.max(0,Math.min(.2*H_,(q.cap-H_)/2));
-  const X=Math.floor((c+v[0])*N-mx),X1=Math.min(X+N,Math.ceil((c+v[2])*N+mx)),Y=Math.max(0,Math.floor(v[1]*N-my)),Y1=Math.min(N,Math.ceil(v[3]*N+my)),n=this.alt,w=Math.max(1,X1-X),h=Math.max(1,Y1-Y);
-  n.width=w;n.height=h;const g=n.getContext('2d');
-  if(this.N){const k=N/this.N,o=Math.round(((X+X1)/2-(this.X+this.w/2)*k)/N)*N;if(k<40&&k>1/40)g.drawImage(this.cv,this.X*k+o-X,this.Y*k-Y,this.w*k,this.h*k)} // keep showing the old piece while the new one loads
-  this.alt=this.cv;this.cv=n;Object.assign(this,{N,X,Y,w,h,z,up:true});const job=++this.job,live=()=>job===this.job,T=q.size?q.size(z):256,m=N/T,list=[];
+  const all=W_+2*mx>=N,X=all?0:Math.floor((c+v[0])*N-mx),X1=all?N:Math.ceil((c+v[2])*N+mx),Y=Math.max(0,Math.floor(v[1]*N-my)),Y1=Math.min(N,Math.ceil(v[3]*N+my)),n=this.alt,w=Math.max(1,X1-X),h=Math.max(1,Y1-Y);
+  n.width=w;n.height=h;const g=this.g=n.getContext('2d',{willReadFrequently:true});this.old=false;
+  if(this.N){const k=N/this.N,o=Math.round(((X+X1)/2-(this.X+this.w/2)*k)/N)*N;if(k<40&&k>1/40){g.drawImage(this.cv,this.X*k+o-X,this.Y*k-Y,this.w*k,this.h*k);this.old=true}} // keep showing the old piece while the new one loads
+  this.alt=this.cv;this.cv=n;Object.assign(this,{N,X,Y,w,h,z,fresh:true,todo:[],done:false});if(this.mask)this.mask.start(this);const job=++this.job,live=()=>job===this.job,T=q.size?q.size(z):256,m=N/T,list=[];LAB.sweep();
   for(let i=Math.floor(X/T);i*T<X1;i++)for(let j=Math.floor(Y/T);j*T<Y1;j++)list.push([i,j,Math.hypot((i+.5)*T-(X+X1)/2,(j+.5)*T-(Y+Y1)/2)]);
   list.sort((a,b)=>b[2]-a[2]);this.left=list.length; // the queue is taken from the end, so the nearest go last
-  for(const [i,j] of list)q.get(z,((i%m)+m)%m,j,live).then(p=>{if(!live())return;this.left--;if(p){if(q.clear)g.clearRect(i*T-X,j*T-Y,T,T);g.drawImage(p[0],p[1],p[2],p[3],p[3],i*T-X,j*T-Y,T,T);this.up=true}dirty=true});
+  for(const [i,j] of list)q.get(z,((i%m)+m)%m,j,live).then(p=>{if(!live())return;this.left--;if(p)this.put(p,i*T-X,j*T-Y,T,q.clear);if(!this.left)this.done=true;soon()});
   dirty=true}
 }
-const PHOTO=new Sheet(4),CLOUD=new Sheet(5),TAGS=new Sheet(6),COLD=new Sheet(7),SHEETS=[PHOTO,CLOUD,TAGS,COLD];
+// where the daylight photo exists, softened towards its edge once here instead of for every pixel of every frame
+const EDGE={unit:9,tex:null,cv:document.createElement('canvas'),k:1,w:0,h:0,at:0,stale:false,
+ start(q){this.k=Math.min(.5,256/q.N);this.w=Math.max(1,Math.ceil(q.w*this.k));this.h=Math.max(1,Math.ceil(q.h*this.k));this.cv.width=this.w;this.cv.height=this.h;this.g=this.cv.getContext('2d',{willReadFrequently:true});if(q.old)this.g.drawImage(q.cv,0,0,q.w*this.k,q.h*this.k);this.stale=true;this.at=0},
+ put(p,dx,dy,T){const k=this.k;this.g.drawImage(p[0],p[1],p[2],p[3],p[3],dx*k,dy*k,T*k,T*k);this.stale=true},
+ send(){const now=performance.now();if(!this.stale||!this.w)return;if(now-this.at<500){soon(520);return}this.at=now;this.stale=false;const {w,h}=this,d=this.g.getImageData(0,0,w,h).data;let a=new Float32Array(w*h),b=new Float32Array(w*h);
+  for(let i=0;i<w*h;i++)a[i]=Math.min(1,Math.max(0,(Math.max(d[4*i],d[4*i+1],d[4*i+2])-3)/6));const R=Math.max(1,Math.round(.0042*CLOUD.N*this.k)),D=2*R+1;
+  for(let n=0;n<2;n++){for(let y=0;y<h;y++){let q=0;const at=x=>a[y*w+Math.min(w-1,Math.max(0,x))];for(let x=-R;x<=R;x++)q+=at(x);for(let x=0;x<w;x++){b[y*w+x]=q/D;q+=at(x+R+1)-at(x-R)}}for(let x=0;x<w;x++){let q=0;const at=y=>b[Math.min(h-1,Math.max(0,y))*w+x];for(let y=-R;y<=R;y++)q+=at(y);for(let y=0;y<h;y++){a[y*w+x]=q/D;q+=at(y+R+1)-at(y-R)}}}
+  const o=new Uint8Array(w*h);for(let i=0;i<w*h;i++)o[i]=255*ramp(a[i],.5,1);gl.activeTexture(gl.TEXTURE0+this.unit);if(!this.tex)this.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.tex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,w,h,0,gl.RED,gl.UNSIGNED_BYTE,o);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);
+  for(const [k,x] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,x)}};
+const PHOTO=new Sheet(4),CLOUD=new Sheet(5),TAGS=new Sheet(6),COLD=new Sheet(7),SHEETS=[PHOTO,CLOUD,TAGS,COLD];CLOUD.mask=EDGE;
 function seen(r){ // visible bounds: longitude offset from the centre in turns, and Mercator y
  const s0=Math.sin(cam.glat*RAD),c0=Math.cos(cam.glat*RAD);let a=9,b=-9,c=9,d=-9;
  for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){let X=(i/10-.5)*W/r,Y=(H/2-lift-j/10*H)/r;const h=Math.hypot(X,Y);if(h>.999){X*=.999/h;Y*=.999/h}
@@ -439,11 +457,12 @@ function detail(r){
  if(osm)PHOTO.fit(v,r,{key:'osm',dpr:1,bias:.35,min:3,max:CFG.scheme.max,cap:Math.max(1100,Math.ceil(big*2.2)),get:plain256(CFG.scheme)});
  else PHOTO.fit(v,r,{key:'sat',dpr:dots(),bias:-.1,min:5,max:aerialHere()?.max??CFG.satellite.max,cap:Math.min(4096,Math.max(1536,Math.ceil(big*dots()*1.6))),size:z=>z<=7?2048:256,get:photo});
  const fast=typeof S.speed==='number'&&!S.paused&&S.speed>.05;if(!fast)cloudKey=cloudDay();
- CLOUD.o=1-ramp(cam.gz,5,14);
- if(S.air&&!osm&&cloudKey&&CLOUD.o>0){const c=CFG.clouds,url=Date.now()-Date.parse(cloudKey)<60*864e5?c.url:c.archive;CLOUD.fit(v,r,{key:cloudKey,dpr:dots(),bias:-.4,min:2,max:c.max,cap:Math.min(3072,Math.max(1280,Math.ceil(big*dots()*1.3))),get:plain256({name:c.name,url:url.replace('{date}',cloudKey)})});
-  const f=CFG.nightClouds;COLD.o=CLOUD.o;const now=cloudsLive()?GEO.list:null;if(now&&now.length>4)CLOUD.o*=.999;
-  if(f||now){const get=f&&plain256({name:f.name,url:(Date.now()-Date.parse(cloudKey)<60*864e5?f.url:f.archive).replace('{date}',cloudKey)}),polar=async(z,x,y,live)=>{const q=get&&z<=f.max&&await get(z,x,y,live);return q?warmSteps(q[0]):null};
-   COLD.fit(v,r,{key:now?GEO.key+cloudKey:cloudKey,soft:!!now,clear:true,dpr:dots(),bias:-.6,min:2,max:now?7:f.max,cap:Math.min(2560,Math.max(1280,Math.ceil(big*dots()*1.2))),get:now?(z,x,y,live)=>fuse(now,polar,z,x,y,live):async(z,x,y,live)=>{const q=await get(z,x,y,live);return q&&[warmth(q[0]),0,0,256]}})}}else{CLOUD.hide();COLD.hide()}
+ CLOUD.o=COLD.o=1-ramp(cam.gz,5,14);
+ if(S.air&&!osm&&cloudKey&&CLOUD.o>0&&!seeking()){const c=CFG.clouds,recent=Date.now()-Date.parse(cloudKey)<60*864e5,now=cloudsLive()?GEO.list:null,base=plain256({name:c.name,url:(recent?c.url:c.archive).replace('{date}',cloudKey)});
+  if(COLD.done&&COLD.N)COLD.warm=true; // a coarse picture of everything first, then the sharp one
+  CLOUD.fit(v,r,{key:cloudKey+(now?'polar'+now.map(q=>q.name).sort():''),dpr:dots(),bias:TOUCH?-.9:-.4,min:2,max:c.max,cap:Math.min(TOUCH?2048:3072,Math.max(2048,Math.ceil(big*dots()*1.3))),get:now?async(z,x,y,live)=>covered(z,x,y)?null:base(z,x,y,live):base});if(CLOUD.on)EDGE.send();
+  const f=CFG.nightClouds;if(f||now){const polar=f&&{name:f.name,max:f.max,url:(recent?f.url:f.archive).replace('{date}',cloudKey)};
+   COLD.fit(v,r,{key:now?GEO.key+cloudKey:cloudKey,soft:!!now,clear:true,dpr:dots(),bias:TOUCH?-.8:-.6,min:2,max:!COLD.warm?2:now?7:f.max,cap:Math.min(TOUCH?2048:2560,Math.max(2048,Math.ceil(big*dots()*1.2))),get:joined(now||[],polar)})}}else{CLOUD.hide();COLD.hide()}
  if(S.ink&&!osm&&m<420&&m>156543*Math.cos(cam.glat*RAD)/2**CFG.labels.max/2.8)TAGS.fit(v,r,{key:'tags',dpr:1,bias:.35,min:7,max:CFG.labels.max,cap:Math.max(1100,Math.ceil(big*2.2)),clear:true,get:plain256(CFG.labels)});else TAGS.hide();
  credit()}
 const aerialAt=(la,lo)=>{const n=2**16;return aerial(16,Math.floor(turnOf(lo)*n),Math.floor(mercY(la)*n))},aerialHere=()=>aerialAt(cam.glat,cam.glon);
@@ -454,7 +473,8 @@ let creditText='';
 function credit(){const box=$('credit');let t='';
  if(near()===earth&&cam.g===1){const a=[];const dead=n=>tally[n]&&!tally[n].ok&&tally[n].bad>5;
   if(S.kind==='osm')a.push(CFG.scheme.credit);else{const h=PHOTO.on&&PHOTO.z>=14&&aerialHere();if(PHOTO.on&&PHOTO.z>7&&!(dead(CFG.satellite.name)&&!h))a.push(...(h?[h.credit]:[CFG.satellite.credit]));else a.push('Imagery: NASA Blue Marble')}
-  if(CLOUD.o>0&&S.kind!=='osm'&&S.air){const now=cloudsLive();if(now){const [x,y]=cloudAge(),us=GEO.list.some(q=>q.tiles),eu=GEO.list.some(q=>q.wms);a.push('Clouds: live infrared, '+[us&&CFG.liveCredit[0],eu&&CFG.liveCredit[1]].filter(Boolean).join(', ')+', '+(x===y?x:x+' to '+y)+' min old')}
+  if(CLOUD.o>0&&S.kind!=='osm'&&S.air&&seeking())a.push('Loading live clouds…');
+  else if(CLOUD.o>0&&S.kind!=='osm'&&S.air){const now=cloudsLive();if(now){const [x,y]=cloudAge(),us=GEO.list.some(q=>q.tiles),eu=GEO.list.some(q=>q.wms);a.push('Clouds: live infrared, '+[us&&CFG.liveCredit[0],eu&&CFG.liveCredit[1]].filter(Boolean).join(', ')+', '+(x===y?x:x+' to '+y)+' min old')}
    if(CLOUD.on)a.push((now?'Polar clouds':'Clouds')+': '+CFG.clouds.credit+' '+dfmt.format(new Date(cloudKey+'T12:00:00Z')))}
   if(glow()&&S.kind!=='osm'&&cam.gz<30)a.push(CFG.aurora.credit);if(moving()&&cam.gz<160&&shown().length)a.push(CFG.satellites.credit)
   if(TAGS.on&&!dead(CFG.labels.name))a.push(CFG.labels.credit);
@@ -501,15 +521,15 @@ function paint(p,X,w,h,cxp,cyp,R,B,fine){ // draws a body into a part of the Web
  const e=p===earth&&fine,deep=e?ramp(cam.gz,10,24):0,osm=S.kind==='osm';
  gl.uniform1f(U.uB,e?Math.max(+S.noon,ramp(cam.gz,30,90)):0);gl.uniform1f(U.uZ,e?ramp(cam.gz,2,9)*(PHOTO.z>7&&PHOTO.on?.4:1):0);gl.uniform1f(U.uP,+(e&&osm));gl.uniform1f(U.uJ,deep);
  const o=[0,0,0,0];if(e){gl.uniform2f(U.uN,Math.sin(cam.glat*RAD),Math.cos(cam.glat*RAD));SHEETS.forEach((q,i)=>{if(!q.on||!q.tex)return;bind(q.unit,q.tex);gl.uniform4fv(U[['uW','uX','uY','uH'][i]],q.where());o[i]=q.a*q.o})}
- gl.uniform4fv(U.uO,o);const au=e&&glow()&&!osm;if(au)upload(gl,glA,8);if(glA.tex)bind(8,glA.tex);gl.uniform1f(U.uQa,au&&glA.tex?1:0);
+ if(e&&EDGE.tex)bind(9,EDGE.tex);else o[1]=0;gl.uniform4fv(U.uO,o);const au=e&&glow()&&!osm;if(au)upload(gl,glA,8);if(glA.tex)bind(8,glA.tex);gl.uniform1f(U.uQa,au&&glA.tex?1:0);
  gl.drawArrays(gl.TRIANGLES,0,3)}
 const wipe=()=>{gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)};
 function sprites(list){ // all bodies of the map in one pass, then copied into place
- const d=Math.min(3,devicePixelRatio||1);let X=0,h=0;for(const [p,r] of list){const w=Math.ceil((r*wide(p)+1)*2*d);p.cell=[X,w];X+=w;h=Math.max(h,w)}
+ const d=dense();let X=0,h=0;for(const [p,r] of list){const w=Math.ceil((r*wide(p)+1)*2*d);p.cell=[X,w];X+=w;h=Math.max(h,w)}
  grow(X,h);wipe();const ax=mapAxes();for(const [p,r] of list){const w=p.cell[1];paint(p,p.cell[0],w,w,w/2,w/2,r*d,ax.map(p.fr))}}
 function sprite(p,x,y,r){const a=r*wide(p)+1,[X,w]=p.cell;cx.drawImage(gc,X,gc.height-w,w,w,x-a,y-a,2*a,2*a)}
 function globe(p,x,y,r,B){
- const d=Math.min(3,devicePixelRatio||1),a=r*wide(p)+1,x0=Math.max(0,Math.floor(x-a)),y0=Math.max(0,Math.floor(y-a)),x1=Math.min(W,Math.ceil(x+a)),y1=Math.min(H,Math.ceil(y+a));if(x1<=x0||y1<=y0)return;
+ const d=dense()*keen(),a=r*wide(p)+1,x0=Math.max(0,Math.floor(x-a)),y0=Math.max(0,Math.floor(y-a)),x1=Math.min(W,Math.ceil(x+a)),y1=Math.min(H,Math.ceil(y+a));if(x1<=x0||y1<=y0)return;
  const w=Math.round((x1-x0)*d),h=Math.round((y1-y0)*d);grow(w,h);wipe();paint(p,0,w,h,(x-x0)*d,h-(y-y0)*d,r*d,B,true);cx.drawImage(gc,0,gc.height-h,w,h,x0,y0,x1-x0,y1-y0)}
 function closeUp(){ // the map fades out while the body grows into a globe
  const g=cam.g,e=g*g*(3-2*g),cxx=W/2,cyy=H/2-lift,s=np.s||[cxx,cyy],r0=np.R0||8,r=r0*Math.pow(globeR()/r0,e),x=s[0]+(cxx-s[0])*e,y=s[1]+(cyy-s[1])*e;
@@ -553,7 +573,7 @@ sp.addEventListener('webglcontextlost',e=>{e.preventDefault();sk=null});sp.addEv
 function sky(){
  if(!sk||!W)return;if(cam.g===1&&globeR()>Math.hypot(W,H)*.8)return; // fully hidden by the globe
  let X=mapAxes();if(cam.g>0){const E=[[1,0,0],[0,1,0],[0,0,1]].map(np.fr);X=nearAxes().map(v=>E.map(e=>dot(e,v)))} // globe axes back into the ecliptic
- const V=X.flatMap(v=>{const w=A.RotateVector(INV,new A.Vector(v[0],v[1],v[2],A.MakeTime(0)));return [w.x,w.y,w.z]}),d=Math.min(2,devicePixelRatio||1),w=Math.round(W*d),h=Math.round(H*d),size=w+'x'+h;
+ const V=X.flatMap(v=>{const w=A.RotateVector(INV,new A.Vector(v[0],v[1],v[2],A.MakeTime(0)));return [w.x,w.y,w.z]}),d=Math.min(2,dense())*(quick()&&TOUCH?.7:1),w=Math.round(W*d),h=Math.round(H*d),size=w+'x'+h;
  if(size===skySize&&skyLast.length&&V.every((q,i)=>Math.abs(q-skyLast[i])<4e-5))return;skyLast=V;
  const g=sk.g;if(size!==skySize){sp.width=w;sp.height=h;skySize=size}
  const f=.58,F=[f*W/Math.max(H,W*.7),f*H/Math.max(H,W*.7)];g.viewport(0,0,w,h);g.disable(g.BLEND);g.useProgram(sk.haze);g.uniformMatrix3fv(sk.a[0],false,V);g.uniform2fv(sk.a[1],F);g.uniform1f(sk.x.uG,0);g.uniform1i(sk.x.uM,0);g.uniform1i(sk.x.uA,1);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,sk.tex);g.drawArrays(g.TRIANGLES,0,3);
@@ -564,7 +584,7 @@ let beatAt=0;function beat(){const n=performance.now();if(n-beatAt<3e3&&beatAt)r
 setInterval(()=>{if(!document.hidden)dirty=true},3e4);
 function draw(){
  cy_=Math.cos(S.yaw);sy_=Math.sin(S.yaw);ct_=Math.cos(S.tilt);st_=Math.sin(S.tilt);lift=(B0-T0)/2;
- const dpr=Math.min(3,devicePixelRatio||1);cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+ const dpr=dense();cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
  beat();if(isSky())return skyView();sky();if(cam.g<1)drawMap();if(cam.g>0)closeUp()}
 
 // asteroid belt: schematic, but each rock moves at the speed its orbit asks for
@@ -699,59 +719,43 @@ async function aurora(){
 const glow=()=>AUR.grid&&S.aur&&Math.abs(S.t-AUR.time)<9e6;
 const chance=(la,lo)=>AUR.grid?AUR.grid[(Math.round(Math.max(-90,Math.min(90,la)))+90)*360+((Math.round(lo)%360)+360)%360]/2.55:0;
 const vault=(la,lo,az,el,h=130)=>{const e=el*RAD,c=Math.acos(KM/(KM+h)*Math.cos(e))-e,a=la*RAD,z=az*RAD,s=Math.asin(Math.sin(a)*Math.cos(c)+Math.cos(a)*Math.sin(c)*Math.cos(z));return [s/RAD,lo+Math.atan2(Math.sin(z)*Math.sin(c)*Math.cos(a),Math.cos(c)-Math.sin(a)*Math.sin(s))/RAD]}; // the point 130 km up in that direction
-function bestAurora(){let b={p:0};if(place)for(let el=6;el<=90;el+=6)for(let az=0;az<360;az+=15){const p=chance(...vault(place.la,place.lo,az,el));if(p>b.p+.6)b={p,az,el}}return b}
+let bestA={};function bestAurora(){const key=[AUR.ver,place?.la,place?.lo].join();if(bestA.key===key)return bestA;let b={p:0};bestA=b;b.key=key;if(place)for(let el=6;el<=90;el+=6)for(let az=0;az<360;az+=15){const p=chance(...vault(place.la,place.lo,az,el));if(p>b.p+.6)Object.assign(b,{p,az,el})}return b}
 function upload(g,store,unit){if(!AUR.grid||store.ver===AUR.ver)return;store.ver=AUR.ver;g.activeTexture(g.TEXTURE0+unit);if(!store.tex)store.tex=g.createTexture();g.bindTexture(g.TEXTURE_2D,store.tex);g.pixelStorei(g.UNPACK_ALIGNMENT,1);g.texImage2D(g.TEXTURE_2D,0,g.R8,360,181,0,g.RED,g.UNSIGNED_BYTE,AUR.grid);g.pixelStorei(g.UNPACK_ALIGNMENT,4);for(const [k,v] of [[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v)}
 let glA={};
 
 // ----- live clouds: infrared from five geostationary satellites, turned back into temperature and joined -----
-// a temperature step v is 1 to 255 for 180 + 160 v / 255 kelvin, 0 means no data
-const IR13='ffffff027f007f048c0d870699198e07a5269609b2339d0abf40a50ccc4cad0ed959b40fe566bc11f272c312ff7fcb14e6e6e616cccccc17b1b1b1199b9b9b1a8181811c6666661e4c4c4c1f363636211b1b1b22050505241a000026330000274d0000296600002a8000002c9900002eb300002fcc000031e6000032ff000034ff1a0035ff330037ff4d0039ff66003aff80003cff99003dffb3003fffcc0041ffe60042ffff0044e6ff0045ccff0047b3ff004999ff004a80ff004c66ff004d4dff004f33ff00511aff005200ff005400ea0a5500d4135700bf1d5900aa265a0095305c00803a5d006a435f00554d6100405662002a6063001569640000736500007d66000d7a66001a81670026886800338f690040966a004c9d6a0059a46b0066ab6c0073b26d0080b96e008cc06e0099c76f00a6ce7000b2d57100bfdc7200cce37200d9ea7300e6f17400f2f87500ffff76c5c5c576c4c4c477c2c2c278c1c1c179c0c0c07abfbfbf7abdbdbd7bbcbcbc7cbbbbbb7db9b9b97eb8b8b87eb7b7b77fb5b5b580b4b4b481b3b3b382b2b2b282b0b0b083afafaf84aeaeae85acacac86ababab86aaaaaa87a9a9a988a7a7a789a6a6a68aa5a5a58aa3a3a38ba2a2a28ca1a1a18d9f9f9f8e9e9e9e8e9d9d9d8f9c9c9c909a9a9a9199999992989898929696969395959594949494959393939591919196909090978f8f8f988d8d8d998c8c8c998b8b8b9a8a8a8a9b8888889c8787879d8686869d8484849e8383839f828282a0808080a17f7f7fa17e7e7ea27d7d7da37b7b7ba47a7a7aa5797979a5777777a6767676a7757575a8747474a9727272a9717171aa707070ab6e6e6eac6d6d6dad6c6c6cad6a6a6aae696969af686868b0676767b1656565b1646464b2636363b3616161b4606060b55f5f5fb55e5e5eb65c5c5cb75b5b5bb85a5a5ab9585858b9575757ba565656bb545454bc535353bd525252bd515151be4f4f4fbf4e4e4ec04d4d4dc14b4b4bc14a4a4ac2494949c3484848c4464646c5454545c5444444c6424242c7414141c8404040c83e3e3ec93d3d3dca3c3c3ccb3b3b3bcc393939cc383838cd373737ce353535cf343434d0333333d0323232d1303030d22f2f2fd32e2e2ed42c2c2cd42b2b2bd52a2a2ad6292929d7272727d8262626d8252525d9232323da222222db212121dc1f1f1fdc1e1e1edd1d1d1dde1c1c1cdf1a1a1ae0191919e0181818e1161616e2151515e3141414e4131313e4111111e5101010e60f0f0fe70d0d0de80c0c0ce80b0b0be9090909ea080808eb070707ec060606ec040404ed030303ee020202ef010101ef';let lut13=null;
-const kelvins=new Map();
-const shots=(im,n)=>{const c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0,n,n);return g.getImageData(0,0,n,n).data};
-function heat(key,live,make){ // decoded pictures, up to about 40 MB; the request stays wanted while the latest caller wants it
- let b=kelvins.get(key);if(b){kelvins.delete(key);b.live=live}else{b={live,size:0};b.p=make(()=>b.live()).then(v=>{if(v)b.size=v.length;else kelvins.delete(key);return v})}
- kelvins.set(key,b);let sum=0;for(const q of kelvins.values())sum+=q.size;for(const [k,q] of kelvins){if(sum<4e7)break;sum-=q.size;kelvins.delete(k)}return b.p}
-function palette13(d){if(!lut13){lut13=new Map();for(let i=0;i<IR13.length;i+=8)lut13.set(parseInt(IR13.substr(i,6),16),parseInt(IR13.substr(i+6,2),16))}
- const o=new Uint8Array(d.length/4);let last=-1,val=0;for(let i=0,j=0;i<d.length;i+=4,j++){if(d[i+3]<128)continue;const k=d[i]<<16|d[i+1]<<8|d[i+2];if(k!==last){last=k;val=lut13.get(k);if(val===undefined){let b=1e9;for(const [q,v] of lut13){const e=((q>>16)-d[i])**2+((q>>8&255)-d[i+1])**2+((q&255)-d[i+2])**2;if(e<b){b=e;val=v}}if(k===0)val=0;lut13.set(k,val)}}o[j]=val}return o}
-function greys(d,cal,raw){const T=new Uint8Array(256);for(let v=0;v<256;v++){const a=Math.min(16,Math.floor(v/15)),k=cal[a]+(cal[a+1]-cal[a])*(v/15-a);T[v]=isFinite(k)?Math.max(1,Math.min(255,Math.round((k-180)/160*255))):0}
- if(raw)T[0]=0;const o=new Uint8Array(d.length/4);for(let i=0,j=0;i<d.length;i+=4,j++)if(d[i+3]>128&&Math.abs(d[i]-d[i+1])<4&&Math.abs(d[i]-d[i+2])<4)o[j]=T[d[i]];return o}
 const iso=t=>new Date(t).toISOString().slice(0,19)+'Z',LEVEL=2*Math.PI*6378137;
-const slab='<StyledLayerDescriptor version="1.0.0" xmlns="http://www.opengis.net/sld"><NamedLayer><Name>{layer}</Name><UserStyle><FeatureTypeStyle><Rule><RasterSymbolizer><ColorMap type="ramp"><ColorMapEntry color="#000000" quantity="0"/><ColorMapEntry color="#ffffff" quantity="255"/></ColorMap></RasterSymbolizer></Rule></FeatureTypeStyle></UserStyle></NamedLayer></StyledLayerDescriptor>';
-async function piece(s,slot,z,x,y,live){ // {d: steps, n: side, ox, oy, s: size of this tile inside}
- if(s.tiles){const k=Math.max(0,z-s.max),url=fill(s.tiles.replace('{time}',iso(slot)),z-k,x>>k,y>>k),d=await heat(url,live,async on=>{const im=await remote(s.source,url,on);return im&&palette13(shots(im,256))}),q=256/2**k;return d&&{d,n:256,ox:(x%2**k)*q,oy:(y%2**k)*q,s:q}}
- const k=Math.min(z,2),Z=z-k,X=x>>k,Y=y>>k,n=256*2**k,m=LEVEL/2**Z,x0=-LEVEL/2+X*m,y1=LEVEL/2-Y*m; // one picture covers up to 16 tiles, so the service gets few requests
- let url=s.wms+'?service=WMS&version=1.3.0&request=GetMap&layers='+s.layer+'&styles=&crs=EPSG:3857&bbox='+[x0,y1-m,x0+m,y1].join(',')+`&width=${n}&height=${n}&format=image/png&time=`+iso(slot);if(s.raw)url+='&SLD_BODY='+encodeURIComponent(slab.replace('{layer}',s.layer));
- const d=await heat(url,live,async on=>{const im=await remote(s.source,url,on);return im&&greys(shots(im,n),s.kelvin,s.raw)});return d&&{d,n,ox:(x-(X<<k))*256,oy:(y-(Y<<k))*256,s:256}}
+// the pictures are downloaded, decoded and joined in clouds.js, away from the page
+const LAB={n:0,wait:new Map(),up:null,
+ heard(m){if(m.tally){const c=tally[m.tally]||(tally[m.tally]={ok:0,bad:0});m.ok?c.ok++:c.bad++;return}const w=LAB.wait.get(m.id);LAB.wait.delete(m.id);if(w)w.done(m.out)},
+ start(){return LAB.up||(LAB.up=new Promise(done=>{
+   const plainly=()=>{const e=document.createElement('script');e.src='clouds.js?v=6';e.onload=()=>{window.CloudLab.listen(LAB.heard);done({ask:(id,ask)=>window.CloudLab.work(id,ask).then(out=>LAB.heard({id,out})),stop:l=>l.forEach(window.CloudLab.stop)})};e.onerror=()=>done(null);document.head.append(e)};
+   try{if(!new OffscreenCanvas(1,1).getContext('2d'))throw 0;const w=new Worker('clouds.js?v=6');w.onmessage=e=>LAB.heard(e.data);w.onerror=e=>{console.error(e.message||'clouds.js');for(const [,q] of LAB.wait)q.done(null);LAB.wait.clear()};done({ask:(id,ask)=>w.postMessage({id,ask}),stop:l=>w.postMessage({stop:l})})}catch(e){plainly()}}))},
+ async ask(ask,live){const q=await LAB.start();if(!q||!live())return null;const id=++LAB.n;return new Promise(done=>{LAB.wait.set(id,{done,live});q.ask(id,ask)})},
+ async sweep(){const l=[];for(const [id,w] of LAB.wait)if(!w.live()){l.push(id);LAB.wait.delete(id);w.done(null)}if(l.length)(await LAB.start())?.stop(l)}};
+const joined=(list,polar)=>async(z,x,y,live)=>{const b=await LAB.ask({list,polar,z,x,y},live);return b&&[b,0,0,256]};
 async function slots(s){ // capture times, newest first
  const step=s.step*6e4,now=Date.now(),line=(t,n)=>Array.from({length:n},(_,i)=>Math.floor(t/step)*step-i*step);
  for(const u of [].concat(s.times)){try{const q=await fetch(u.replace('{from}',iso(Math.floor(now/6e5)*6e5-216e5)).replace('{to}',iso(Math.floor(now/6e5)*6e5+6e5)));if(!q.ok)continue;const x=await q.text(),m=x.match(/<Dimension[^>]*name="time"[^>]*>([^<]*)</)||x.match(/<(?:\w+:)?Domain>([^<]*)<\//);
    const l=((m?m[1]:'').match(/\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z/g)||[]).map(Date.parse).filter(t=>t<=now),t=Math.max(...l);if(l.length&&now-t<144e5)return line(t,14)}catch(e){console.error(e)}}
  return line(now-(s.tiles?30:25)*6e4,14)}
-const GEO={at:0,list:[],key:'',busy:false};
+const GEO={at:0,list:[],key:'',busy:false,since:0};
 async function seekClouds(){
- if(GEO.busy||Date.now()-GEO.at<(GEO.list.length?6e5:9e4)||!CFG.liveClouds)return;GEO.busy=true;
- await Promise.all(CFG.liveClouds.map(async s=>{const had=GEO.list.find(q=>q.name===s.name);
-  for(const t of (await slots(s)).slice(0,8)){if(had&&had.slot>=t)return;const p=await piece(s,t,2,Math.floor(turnOf(s.lon)*4),1,()=>true);let n=0;if(p)for(let j=0;j<256;j+=8)for(let i=0;i<256;i+=8)n+=p.d[(p.oy+j)*p.n+p.ox+i]>0;
-   if(n>300){GEO.list=[...GEO.list.filter(q=>q.name!==s.name),{...s,slot:t}];GEO.key='live '+GEO.list.map(q=>q.name+q.slot).sort().join();dirty=true;return}}}));
- GEO.list=GEO.list.filter(s=>Date.now()-s.slot<144e5);GEO.at=Date.now();GEO.busy=false;credit();dirty=true}
+ if(GEO.busy||Date.now()-GEO.at<(GEO.list.length?6e5:9e4)||!CFG.liveClouds)return;GEO.busy=true;GEO.since=GEO.since||Date.now();const found=[...GEO.list];
+ const publish=()=>{const l=found.filter(s=>Date.now()-s.slot<144e5),key='live '+l.map(q=>q.name+q.slot).sort().join();if(l.length&&key!==GEO.key){GEO.list=l;GEO.key=key;dirty=true}else if(!l.length)GEO.list=l};
+ const all=Promise.all(CFG.liveClouds.map(async s=>{const i=found.findIndex(q=>q.name===s.name),had=found[i];
+  for(const t of (await slots(s)).slice(0,8)){if(had&&had.slot>=t)return;const sat={...s,slot:t};if(await LAB.ask({sat,x:Math.floor(turnOf(s.lon)*4)},()=>true)>300){if(i>=0)found[i]=sat;else found.push(sat);return}}}));
+ await Promise.race([all,new Promise(q=>setTimeout(q,5e3))]);publish();await all;publish();GEO.at=Date.now();GEO.busy=false;credit();dirty=true} // one switch instead of five
+const reaches=(la,lo)=>GEO.list.some(s=>{const d=((lo-s.lon+180)%360+360)%360-180;return Math.cos(la*RAD)*Math.cos(d*RAD)>.41&&!(s.reach&&Math.max(Math.abs(la),Math.abs(d))>s.reach-6)});
+const covered=(z,x,y)=>[0,.5,1].every(a=>[0,.5,1].every(b=>{const [lo,la]=tileLL(z,x+a,y+b);return reaches(la/1e3,lo/1e3)})); // the live picture is enough here
+const seeking=()=>S.air==='live'&&!GEO.list.length&&!GEO.at&&(!GEO.since||Date.now()-GEO.since<12e3)&&Math.abs(S.t-Date.now())<108e5;
 const cloudsLive=()=>S.air==='live'&&GEO.list.length&&Math.abs(S.t-Date.now())<108e5;
-const slantFix=(()=>{const o=new Float32Array(257);for(let i=0;i<=256;i++){const c=Math.max(.17,i/256),s=Math.sqrt(1-c*c),t=s/(c-.15127);o[i]=Math.min(9,1.1*(Math.sqrt(1+t*t)-1))*255/160}return o})(); // towards the edge of the disc the same scene reads colder
-async function fuse(list,night,z,x,y,live){
- const n=2**z,cl=new Float32Array(256),la=new Float32Array(256);for(let j=0;j<256;j++){const a=Math.atan(Math.sinh((.5-(y+(j+.5)/256)/n)*TAU));la[j]=a/RAD;cl[j]=Math.cos(a)}
- const lon=i=>((x+(i+.5)/256)/n-.5)*360,trust=(s,i,j)=>{const d=((lon(i)-s.lon+180)%360+360)%360-180,c=cl[j]*Math.cos(d*RAD);let w=ramp(c,.2756,.4067);if(s.reach)w*=ramp(s.reach-Math.max(Math.abs(la[j]),Math.abs(d)),.5,4);return w};
- const G=[0,51,102,153,204,255];let gap=false;const sees=list.filter(s=>G.some(i=>G.some(j=>trust(s,i,j)>0)));for(const i of G)for(const j of G)if(!sees.some(s=>trust(s,i,j)>.99))gap=true;
- const [got,N]=await Promise.all([Promise.all(sees.map(s=>piece(s,s.slot,z,x,y,live))),gap?night(z,x,y,live):null]);if(!live())return null;
- const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),I=g.createImageData(256,256),o=I.data,sum=new Float32Array(65536),wt=new Float32Array(65536),cov=new Float32Array(65536);let any=false;
- sees.forEach((s,q)=>{const p=got[q];if(!p)return;const cd=new Float32Array(256),rx=new Float32Array(256);for(let i=0;i<256;i++){const d=((lon(i)-s.lon+180)%360+360)%360-180;cd[i]=Math.cos(d*RAD);rx[i]=s.reach?ramp(s.reach-Math.abs(d),.5,4):1}
-  for(let j=0;j<256;j++){const ry=s.reach?ramp(s.reach-Math.abs(la[j]),.5,4):1,row=(p.oy+Math.floor(j*p.s/256))*p.n+p.ox;if(!ry)continue;for(let i=0;i<256;i++){const C=cl[j]*cd[i];if(C<.2757)continue;const v=p.d[row+Math.floor(i*p.s/256)];if(!v)continue;const w=ramp(C,.2756,.4067)*rx[i]*ry,b=w*C*C*C*C,m=j*256+i;sum[m]+=b*(v+slantFix[Math.round(C*256)]);wt[m]+=b;if(w>cov[m])cov[m]=w}}});
- for(let m=0;m<65536;m++){const a=cov[m],k=N?N[m]:0;if(!(a>.004)&&!k)continue;any=true;const v=a>.004?sum[m]/wt[m]:k;o[4*m]=Math.min(255,k&&a>.004?v*a+k*(1-a):v);o[4*m+1]=255*a;o[4*m+3]=k?255:Math.max(1,255*a)}
- if(!any)return null;g.putImageData(I,0,0);return [c,0,0,256]}
 const cloudAge=()=>{const t=GEO.list.map(s=>s.slot);return [Date.now()-Math.max(...t),Date.now()-Math.min(...t)].map(m=>Math.round(m/6e4))};
 
 // ---------- the sky over your place ----------
 const SV={az:180,alt:32,fov:96},vc={...SV};let SKY=null,seen_=null;
 const isSky=()=>S.area==='sky';
-async function skyLoad(){if(SKY)return;SKY={lines:[],stars:[]};try{const q=await fetch('sky.json?v=5'),j=await q.json(),v=(a,b)=>spot(b,a);SKY={lines:j.lines.map(([n,rank,x,y,L])=>({n,rank,c:v(x,y),L:L.map(l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push(v(l[i]/100,l[i+1]/100));return o})})),stars:j.stars.map(([n,x,y,m])=>({n,m,v:v(x,y)}))};dirty=true}catch(e){console.error(e)}}
+async function skyLoad(){if(SKY)return;SKY={lines:[],stars:[]};try{const q=await fetch('sky.json?v=6'),j=await q.json(),v=(a,b)=>spot(b,a);SKY={lines:j.lines.map(([n,rank,x,y,L])=>({n,rank,c:v(x,y),L:L.map(l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push(v(l[i]/100,l[i+1]/100));return o})})),stars:j.stars.map(([n,x,y,m])=>({n,m,v:v(x,y)}))};dirty=true}catch(e){console.error(e)}}
 const watcher=()=>new A.Observer(place?.la||0,place?.lo||0,0);
 const altAz=(id,t,o)=>{const T=A.MakeTime(new Date(t)),q=A.Equator(id,T,o,true,true),h=A.Horizon(T,o,q.ra,q.dec,null);return {alt:h.altitude,az:h.azimuth}};
 const sunAlt=(t,o)=>altAz('Sun',t,o).alt;
@@ -806,7 +810,7 @@ function skyView(){
 // background of this view: sky brightness, twilight, Milky Way, stars, aurora
 const glS={};
 function skyPaint(q){
- if(!sk){cx.fillStyle='#04060b';cx.fillRect(0,0,W,H);return}const g=sk.g,d=Math.min(2,devicePixelRatio||1),w=Math.round(W*d),h=Math.round(H*d),size=w+'x'+h;if(size!==skySize){sp.width=w;sp.height=h;skySize=size}skyLast=[];
+ if(!sk){cx.fillStyle='#04060b';cx.fillRect(0,0,W,H);return}const g=sk.g,d=Math.min(2,dense())*(quick()&&TOUCH?.7:1),w=Math.round(W*d),h=Math.round(H*d),size=w+'x'+h;if(size!==skySize){sp.width=w;sp.height=h;skySize=size}skyLast=[];
  const on=glow()?1:0;if(on)upload(g,glS,1);g.viewport(0,0,w,h);g.disable(g.BLEND);g.useProgram(sk.haze);g.uniformMatrix3fv(sk.a[0],false,q.V);g.uniform2fv(sk.a[1],q.F);const L=sk.x;g.uniform1f(L.uG,1);g.uniform2fv(L.uO,q.O);g.uniform3fv(L.uZ,q.u);g.uniform3fv(L.uS,q.sun);g.uniform1f(L.uL,q.ss);g.uniform1i(L.uM,0);g.uniform1i(L.uA,1);g.uniform1f(L.uQ,on&&glS.tex?1:0);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,sk.tex);
  if(on){const M=spin(q.t);g.uniformMatrix3fv(L.uE,false,[0,1,2].flatMap(c=>M.map(r=>r[c])))}
  g.drawArrays(g.TRIANGLES,0,3);
@@ -820,7 +824,7 @@ function tonight(){
   const all=r.from-r.a<9e5&&r.b-r.to<9e5,when=all?'all night':r.from-r.a<9e5?'until '+hm.format(r.to):r.b-r.to<9e5?'from '+hm.format(r.from):hm.format(r.from)+' to '+hm.format(r.to);
   return [r.id,`${hm.format(b.t)}, ${wind(b.az)}, ${n0.format(b.alt)}° up`,`Up ${when}`+(r.id==='Moon'?`, ${n0.format(r.lit*100)}% lit`:`, magnitude ${n1.format(r.m)}`+eye),b]});
  const u=$('sky-list');while(u.children.length>rows.length)u.lastChild.remove();
- rows.forEach(([id,a,b,go],i)=>{let l=u.children[i];if(!l){l=document.createElement('li');l.innerHTML='<button><i></i><b></b><span></span><small></small></button>';u.append(l)}const k=l.firstChild,[c,m,s,t]=k.children;c.style.background=hue(id);m.textContent=id;s.textContent=a;t.textContent=b;k.disabled=!go;k.setAttribute('aria-pressed',S.pickSky===id);k.onclick=()=>{S.pickSky=id;const o=watcher(),now=altAz(id,S.t,o);if(now.alt>4&&sunAlt(S.t,o)<-6)turnTo(now.az,now.alt);else{goTime(go.t);turnTo(go.az,go.alt)}$('sky-list').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===k));if(innerWidth<980)scrollTo({top:0,behavior:calm?'auto':'smooth'})}})}
+ rows.forEach(([id,a,b,go],i)=>{let l=u.children[i];if(!l){l=document.createElement('li');l.innerHTML='<button><i></i><b></b><span></span><small></small></button>';u.append(l)}const k=l.firstChild,[c,m,s,t]=k.children;c.style.background=hue(id);m.textContent=id;s.textContent=a;t.textContent=b;k.disabled=!go;k.setAttribute('aria-pressed',S.pickSky===id);k.onclick=()=>{S.pickSky=id;const o=watcher(),now=altAz(id,S.t,o);if(now.alt>4&&sunAlt(S.t,o)<-6)turnTo(now.az,now.alt);else{goTime(go.t);turnTo(go.az,go.alt)}$('sky-list').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===k));if(!wideScreen())scrollTo({top:0,behavior:calm?'auto':'smooth'})}})}
 // satellites and aurora in the side panel, for the Earth and the sky view
 const setRows=(D,F)=>{while(D.children.length>F.length)D.lastChild.remove();F.forEach(([a,b],i)=>{let r=D.children[i];if(!r){r=document.createElement('div');r.append(document.createElement('dt'),document.createElement('dd'));D.append(r)}r.firstChild.textContent=a;r.lastChild.textContent=b})};
 function above(){
@@ -832,8 +836,8 @@ function above(){
   $('sat-note').textContent=F?.busy?'Loading orbits…':miss.length&&!total?'CelesTrak is not responding right now. It allows one download every 2 hours, try later.':!q?(s?'No recent orbit measurement for this moment, so nothing is shown.':''):`${n0.format(total)} satellites with a recent measurement on the map`+(off>0?`, ${n0.format(off)} hidden as repeated or out of date`:'')+'.';
   const p=q&&!fast?passes(s):{list:[]},L=$('passes');$('pass-h').textContent=place&&!place.none?`${s?.n||'ISS'} over ${place.n}`:'Passes over you';const say=[];
   if(!place||place.none)say.push(['Choose a city or press Where am I.','']);else if(q&&s.period<=225){for(const x of p.list)say.push([dayHm.format(x.v0)+' to '+hm.format(x.v1),`from the ${wind(x.va)} to the ${wind(x.vb)}, up to ${n0.format(x.vm)}° high`,x]);if(!p.list.length)say.push(['No visible pass in the next 4 days',p.next?`next pass in daylight or shadow: ${dayHm.format(p.next.from)}, ${n0.format(p.next.max)}° high`:'it stays below 10° here'])}
-  $('pass-h').hidden=!say.length;while(L.children.length>say.length)L.lastChild.remove();say.forEach(([a,b,x],i)=>{let l=L.children[i];if(!l){l=document.createElement('li');l.innerHTML='<button><b></b><small></small></button>';L.append(l)}const k=l.firstChild;k.children[0].textContent=a;k.children[1].textContent=b;k.disabled=!x;k.onclick=()=>{area('sky');goTime(x.v0-15e3,10/86400);turnTo(x.azm,Math.min(50,x.max),110);if(innerWidth<980)scrollTo({top:0,behavior:calm?'auto':'smooth'})}})}
- if(S.aur){const ok=glow(),b=ok&&place&&!place.none?bestAurora():null,o=watcher(),R=[];if(ok){const la=[];let top=[0,0];for(const s of [1,-1]){let m=[0,0];for(let k=40;k<89;k++)for(let l=0;l<360;l+=4){const p=chance(s*k,l);if(p>m[0])m=[p,k]}if(m[0]>top[0])top=[m[0],s*m[1]]}
+  $('pass-h').hidden=!say.length;while(L.children.length>say.length)L.lastChild.remove();say.forEach(([a,b,x],i)=>{let l=L.children[i];if(!l){l=document.createElement('li');l.innerHTML='<button><b></b><small></small></button>';L.append(l)}const k=l.firstChild;k.children[0].textContent=a;k.children[1].textContent=b;k.disabled=!x;k.onclick=()=>{area('sky');goTime(x.v0-15e3,10/86400);turnTo(x.azm,Math.min(50,x.max),110);if(!wideScreen())scrollTo({top:0,behavior:calm?'auto':'smooth'})}})}
+ if(S.aur){const ok=glow(),b=ok&&place&&!place.none?bestAurora():null,o=watcher(),R=[];if(ok){if(AUR.topVer!==AUR.ver){let top=[0,0];for(const s of [1,-1]){let m=[0,0];for(let k=40;k<89;k++)for(let l=0;l<360;l+=4){const p=chance(s*k,l);if(p>m[0])m=[p,k]}if(m[0]>top[0])top=[m[0],s*m[1]]}AUR.topVer=AUR.ver;AUR.top=top}const top=AUR.top;
    if(b){R.push([`Overhead in ${place.n}`,n0.format(chance(place.la,place.lo))+'%']);R.push(['Best spot in your sky',b.p<3?'under 3%':`${n0.format(b.p)}%, ${b.el>70?'overhead':wind(b.az)+', '+b.el+'° up'}`])}
    R.push(['Strongest on Earth',n0.format(AUR.max)+'% near '+n0.format(Math.abs(top[1]))+'° '+(top[1]<0?'S':'N')])}
   if(AUR.kp)R.push(['Kp index',n1.format(AUR.kp[0])+', up to '+n1.format(AUR.kp[1])+' in 24 h']);setRows($('aur-facts'),R);
@@ -874,7 +878,7 @@ function panel(t){
  if(np_&&np_!==earth)$('lead').textContent=np_===SUN?'The sunlight reaching us now left '+light(earth.d)+' ago.':'Seen from Earth, '+n0.format(A.Illumination(np_.id,t).phase_fraction*100)+'% of '+np_.n+(live?' is lit right now.':' is lit on this date.');
  else if(np_)$('lead').textContent=(live?'Right now the Sun is overhead at ':'The Sun is overhead at ')+geo(zenith());
  else $('lead').textContent=(live?'The planet closest to Earth right now is ':'The planet closest to Earth on this date is ')+close.n+', '+mkm(close.e)+' away.';
- const hr=document.createRange(),q=document.getElementById('space').getBoundingClientRect(),h1=document.querySelector('h1');let R=0,B=0;for(const x of [h1,$('lead')]){hr.selectNodeContents(x);const b=hr.getBoundingClientRect();R=Math.max(R,b.right-q.left);B=Math.max(B,b.bottom-q.top)}headBox=[R+8,B+4]}
+ const hk=$('lead').textContent+W;if(hk!==headKey){headKey=hk;const hr=document.createRange(),q=document.getElementById('space').getBoundingClientRect(),h1=document.querySelector('h1');let R=0,B=0;for(const x of [h1,$('lead')]){hr.selectNodeContents(x);const b=hr.getBoundingClientRect();R=Math.max(R,b.right-q.left);B=Math.max(B,b.bottom-q.top)}headBox=[R+8,B+4]}}
 function clock(){const d=new Date(clockT());$('clock').textContent=tfmt.format(d);$('day').textContent=wfmt.format(d);
  $('state').textContent=S.paused?'Paused':S.speed==='live'?'Live':S.back?'Time runs backwards':S.speed<2e-5?'Real speed':'Time sped up';
  const i=$('date');if(document.activeElement!==i){const z=n=>String(n).padStart(2,'0');i.value=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}}
@@ -890,7 +894,7 @@ const HOME=()=>[22,-new Date().getTimezoneOffset()/4];
 function area(a){const p=byId[a];S.area=a;S.kind='sat';beatAt=0;if(a==='sky'){skyLoad();inkLoad();sharpSky()}S.follow=!!p;cam.an=null;cam.tx=cam.ty=0;
  if(p){if(cam.g>.3&&np!==p)cam.g=calm?1:.3;np=p;S.sel=a;S.gz=1;cam.gz=1;S.side='home';if(p===earth)[cam.glat,cam.glon]=[S.glat,S.glon]=HOME();aimT=-1e4;hot=0;sharp(p);cam.na=null;S.pin=null;if(p===earth)inkLoad();S.zoom=Math.max(S.zoom,2)}else S.zoom=fit();
  dirty=true;press();const b=$('area').querySelector('[aria-pressed=true]'),c=$('area');if(b)c.scrollTo({left:b.offsetLeft-c.clientWidth/2+b.offsetWidth/2,behavior:calm?'auto':'smooth'})}
-function sharpSky(){const n=place&&!place.none?night():null;if(n?.rows){const t=S.t>n.a&&S.t<n.b,o=watcher(),b=n.rows.filter(q=>q.best&&q.id!=='Moon').sort((x,y)=>x.m-y.m)[0];if(b){const q=t?altAz(b.id,S.t,o):b.best;SV.az=vc.az=q.alt>4?q.az:place.la<0?0:180}else SV.az=vc.az=place.la<0?0:180}SV.alt=vc.alt=32;SV.fov=vc.fov=innerWidth<980?88:100}
+function sharpSky(){const n=place&&!place.none?night():null;if(n?.rows){const t=S.t>n.a&&S.t<n.b,o=watcher(),b=n.rows.filter(q=>q.best&&q.id!=='Moon').sort((x,y)=>x.m-y.m)[0];if(b){const q=t?altAz(b.id,S.t,o):b.best;SV.az=vc.az=q.alt>4?q.az:place.la<0?0:180}else SV.az=vc.az=place.la<0?0:180}SV.alt=vc.alt=32;SV.fov=vc.fov=!wideScreen()?88:100}
 const select=id=>{if(near()&&id!==S.area)return area(id);S.sel=id;dirty=true;hot=0;press()};
 const setZoom=z=>{S.zoom=Math.min(400,Math.max(.6,z));if(S.area){S.area='';press()}dirty=true};
 // zoom: close up it resizes the globe, on the map it pulls towards point at (or the selected planet) and finally opens it
@@ -907,8 +911,8 @@ function rezoom(z){const m=z/cam.zoom;cam.zoom=z;if(cam.an&&!S.follow){const x=c
 let hot=0,last=0;
 
 function frame(ts){
- const dt=Math.min(.1,(ts-last)/1000||0);last=ts;
- if(S.paused){}else if(S.speed==='live'){const n=Date.now(),e=S.sat&&(near()===earth&&cam.gz>3&&cam.gz<160?Math.max(40,2400/cam.gz):1000)||1000;if(Math.floor(n/e)!==Math.floor(S.t/e)){S.t=n;dirty=true}}
+ const gap=ts-last,dt=Math.min(.1,gap/1000||0);last=ts;pace(ts,gap);if(near()&&(cam.gz!==S.gz||cam.g!==1)||isSky()&&vc.fov!==SV.fov||!S.paused&&S.speed!=='live')rush();
+ if(S.paused){}else if(S.speed==='live'){const n=Date.now(),e=S.sat&&(near()===earth&&cam.gz>3&&cam.gz<160?Math.max(TOUCH?120:40,2400/cam.gz):1000)||1000;if(Math.floor(n/e)!==Math.floor(S.t/e)){S.t=n;dirty=true}}
  else{S.t+=(S.back?-1:1)*dt*S.speed*864e5;if(S.t<MIN||S.t>MAX){S.t=Math.min(MAX,Math.max(MIN,S.t));S.paused=true;press()}dirty=true}
  const k=calm?1:1-Math.exp(-dt*7),go=(o,key,to)=>{const d=to-o[key];if(Math.abs(d)>1e-5*Math.max(1,Math.abs(to))){o[key]+=d*k;dirty=true}else o[key]=to};
  if(isSky()){go(vc,'fov',SV.fov);go(vc,'alt',SV.alt);go(vc,'az',SV.az)}go(cam,'s',S.real);go(cam,'g',near()?1:0);if(cam.gz!==S.gz){const l=Math.log(S.gz/cam.gz);regz(Math.abs(l)<1e-3?S.gz:cam.gz*Math.exp(l*k));dirty=true}for(const q of SHEETS)if(q.on&&q.a<1){q.a=Math.min(1,q.a+dt*4);dirty=true}if(cam.zoom!==S.zoom){const l=Math.log(S.zoom/cam.zoom);rezoom(Math.abs(l)<1e-3?S.zoom:cam.zoom*Math.exp(l*k));dirty=true}
@@ -935,7 +939,7 @@ function wire(){
  $('dusk').onclick=()=>{if(place&&!place.none){const t=dusk();goTime(t);const o=watcher(),b=NIGHT.rows.filter(q=>q.id!=='Moon').map(q=>[q,altAz(q.id,t,o)]).filter(q=>q[1].alt>8).sort((x,y)=>x[0].m-y[0].m)[0];if(b)turnTo(b[1].az,b[1].alt)}};
  $('kind').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.kind=b.dataset.v;S.gz=Math.min(S.gz,ceiling());dirty=true;press()};
  $('here').onclick=()=>{const b=$('here');if(!navigator.geolocation){b.textContent='No geolocation';return}b.textContent='Looking…';navigator.geolocation.getCurrentPosition(q=>{b.textContent='Where am I';pick({n:'You are here',la:q.coords.latitude,lo:q.coords.longitude,m:6})},()=>{b.textContent='Location is blocked'},{timeout:12000})};
- const pick=t=>{setPlace({n:t.n==='You are here'?'you':t.n,la:t.la,lo:t.lo});if(isSky()){$('found').hidden=true;$('find').value=t.n;$('find').blur();sharpSky();dirty=true;press();return}S.pin={n:t.n,la:t.la,lo:t.lo,cap:t.cap};S.glat=t.la;S.glon=t.lo;cam.na=null;{const b=globeR()/cam.gz,g=6371000/Math.max(t.m||70,finest(t.la,t.lo))/b;S.glat=t.la;S.gz=Math.max(1,g)}S.side='';cam.na=null;aimT=performance.now();$('found').hidden=true;$('find').value=t.n;$('find').blur();if(innerWidth<980)scrollTo({top:0,behavior:calm?'auto':'smooth'});dirty=true;press()};
+ const pick=t=>{setPlace({n:t.n==='You are here'?'you':t.n,la:t.la,lo:t.lo});if(isSky()){$('found').hidden=true;$('find').value=t.n;$('find').blur();sharpSky();dirty=true;press();return}S.pin={n:t.n,la:t.la,lo:t.lo,cap:t.cap};S.glat=t.la;S.glon=t.lo;cam.na=null;{const b=globeR()/cam.gz,g=6371000/Math.max(t.m||70,finest(t.la,t.lo))/b;S.glat=t.la;S.gz=Math.max(1,g)}S.side='';cam.na=null;aimT=performance.now();$('found').hidden=true;$('find').value=t.n;$('find').blur();if(!wideScreen())scrollTo({top:0,behavior:calm?'auto':'smooth'});dirty=true;press()};
  const row=(name,small,go)=>{const b=document.createElement('button'),m=document.createElement('small');b.append(name,m);m.textContent=small;b.onclick=go;return b};
  const hunt=()=>{const text=$('find').value.trim(),q=plain(text),box=$('found');box.replaceChildren();if(q.length<2){box.hidden=true;return[]}
   const T=INK.towns||[],hit=[...T.filter(t=>t.q.startsWith(q)||t.q.includes('|'+q)),...T.filter(t=>t.q.includes(q))].filter((t,i,a)=>a.indexOf(t)===i).slice(0,4);
@@ -946,13 +950,13 @@ function wire(){
    for(const p of list.slice(0,5)){const [name,...rest]=String(p.display_name).split(', '),bb=(p.boundingbox||[]).map(Number),span=bb.length===4?Math.max((bb[1]-bb[0])*111e3,(bb[3]-bb[2])*111e3*Math.cos(p.lat*RAD)):500;
     box.append(row(name,rest.slice(0,3).join(', '),()=>pick({n:name,la:+p.lat,lo:+p.lon,m:Math.max(.8,span/Math.min(W,H)*1.4)})))}}catch(e){console.error(e);box.replaceChildren('Address search is not responding right now.')}};
  $('find').oninput=hunt;$('find').onkeydown=e=>{if(e.key==='Enter'){const h=hunt(),q=plain(e.target.value.trim());if(h[0]&&(h[0].q.startsWith(q)||h[0].q.includes('|'+q)))pick(h[0]);else if(q.length>1)address(e.target.value.trim())}};
- $('follow').onclick=()=>{if(innerWidth<980)scrollTo({top:0,behavior:calm?'auto':'smooth'});area(near()?'all':S.sel)};
+ $('follow').onclick=()=>{if(!wideScreen())scrollTo({top:0,behavior:calm?'auto':'smooth'});area(near()?'all':S.sel)};
  $('z-in').onclick=()=>{if(!near()&&!S.follow){S.follow=true;cam.an=null;cam.tx=cam.ty=0}zoomBy(near()===earth?2:1.6)};$('z-out').onclick=()=>zoomBy(near()===earth?.5:1/1.5);
  $('z-reset').onclick=()=>{if(isSky()){sharpSky();dirty=true;return}if(near()){S.gz=1;cam.na=null;S.pin=null;$('side').firstChild.click();return}S.yaw=0;S.tilt=.62;area('all')};
  cv.addEventListener('wheel',e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0022)),[e.offsetX,e.offsetY])},{passive:false});
  const pt=new Map();let moved=0,pinch=0;
  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.offsetX,e.offsetY]);if(pt.size===1)moved=0;pinch=0};
- cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.offsetX-o[0],dy=e.offsetY-o[1];
+ cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;rush();const dx=e.offsetX-o[0],dy=e.offsetY-o[1];
   if(isSky()){moved+=pt.size>1?99:Math.hypot(dx,dy);if(moved>6&&sg.K){const q=2/sg.K/RAD/pt.size;SV.az=vc.az-=dx*q/Math.max(.35,Math.cos(vc.alt*RAD));SV.alt=vc.alt=Math.max(-8,Math.min(90,vc.alt+dy*q));dirty=true}}
   else if(pt.size===1&&!e.shiftKey){moved+=Math.hypot(dx,dy);if(moved>6&&near()){slide(dx,dy,globeR());if(S.side){S.side='';press()}dirty=true}
    else if(moved>6){const c=proj([0,0,0]);S.yaw+=(e.offsetY<c[1]?-1:1)*dx*.006;S.tilt=Math.min(1.45,Math.max(0,S.tilt-dy*.006));dirty=true}}
@@ -965,7 +969,7 @@ function wire(){
   if(pt.delete(e.pointerId)&&!isSky()&&moved<=6&&e.type==='pointerup'&&!near()){let best=null,bd=28;for(const h of hits){const d=Math.hypot(h[1]-e.offsetX,h[2]-e.offsetY);if(d<bd){bd=d;best=h[0]}}if(best)best===S.sel?area(best):select(best)}pinch=0};
  cv.onpointerup=cv.onpointercancel=up;
  cv.onkeydown=e=>{const k=e.key;if(k==='+'||k==='=')zoomBy(1.3);else if(k==='-')zoomBy(1/1.3);else if(isSky()){const D={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,6],ArrowDown:[0,-6]}[k];if(!D)return;SV.az+=D[0];SV.alt=Math.max(-8,Math.min(90,SV.alt+D[1]))}else if(near()){const D={ArrowLeft:[0,-6],ArrowRight:[0,6],ArrowUp:[6,0],ArrowDown:[-6,0]}[k]?.map(q=>q/cam.gz);if(!D)return;S.side='';S.glat=cam.glat=Math.min(89,Math.max(-89,cam.glat+D[0]));S.glon=cam.glon+=D[1];press()}else if(k==='ArrowLeft')S.yaw-=.1;else if(k==='ArrowRight')S.yaw+=.1;else if(k==='ArrowUp')S.tilt=Math.max(0,S.tilt-.08);else if(k==='ArrowDown')S.tilt=Math.min(1.45,S.tilt+.08);else return;e.preventDefault();dirty=true};
- const size=()=>{const r=cv.parentElement.getBoundingClientRect(),d=Math.min(3,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);const big=wideScreen(),tools=document.querySelector('.tools').offsetHeight,head=document.querySelector('header').offsetHeight;{const f=$('fleets'),to=big?$('sat-name'):$('earthbar').querySelector('.chips');if(f.previousElementSibling!==to)to.after(f)}T0=big?40:head*.7;B0=big?tools-20:50;document.documentElement.style.setProperty('--tb',tools+'px');base=Math.min(W/2-14,((H-T0-B0)/2)/.84)/1.06;dirty=true};
+ const size=()=>{const r=cv.parentElement.getBoundingClientRect(),d=dense();W=r.width;H=r.height;cv.width=Math.round(W*d);cv.height=Math.round(H*d);const big=wideScreen(),tools=document.querySelector('.tools').offsetHeight,head=document.querySelector('header').offsetHeight;{const f=$('fleets'),to=big?$('sat-name'):$('earthbar').querySelector('.chips');if(f.previousElementSibling!==to)to.after(f)}T0=big?40:head*.7;B0=big?tools-20:50;document.documentElement.style.setProperty('--tb',tools+'px');base=Math.min(W/2-14,((H-T0-B0)/2)/.84)/1.06;dirty=true};
  const ro=new ResizeObserver(size);ro.observe(cv.parentElement);ro.observe(document.querySelector('.tools'));ro.observe(document.querySelector('header'));size();
  document.fonts?.ready.then(()=>{dirty=true});
  document.addEventListener('visibilitychange',()=>{dirty=true;hot=0})}
