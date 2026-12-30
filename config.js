@@ -93,6 +93,11 @@ window.MAP = {
     ...(MML_KEY ? [{ zone: 'fi', name: 'Maanmittauslaitos', max: 18, credit: 'Aerial photos: © Maanmittauslaitos, CC BY 4.0',
       url: 'https://avoin-karttakuva.maanmittauslaitos.fi/avoin/wmts/1.0.0/ortokuva/default/WGS84_Pseudo-Mercator/{z}/{y}/{x}.jpg?api-key=' + MML_KEY }] : [])
   ],
+  // The newest Sentinel-2 pictures: a free catalogue by Element 84 and the open archive on AWS
+  latest: {
+    search: 'https://earth-search.aws.element84.com/v1/search',
+    credit: 'Latest: contains modified <a href="https://dataspace.copernicus.eu">Copernicus Sentinel data</a>, via <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">AWS Open Data</a> and Element 84'
+  },
   // Address search. Policy: https://operations.osmfoundation.org/policies/nominatim/
   search: { url: 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=en&q=' }
 };

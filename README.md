@@ -1,6 +1,6 @@
 # Solar system now
 
-A real-time map of the solar system: orbits, planet globes, a detailed map of Earth made from open imagery, live clouds, satellites, the aurora forecast and the sky over your place. Everything is calculated in the browser, no server is needed.
+A real-time map of the solar system: orbits, planet globes, a detailed map of Earth made from open imagery, live clouds, satellites, the aurora forecast and the sky over your place. Latest opens the newest satellite picture of any place and compares it with earlier years. Everything is calculated in the browser, no server is needed.
 
 ## Publishing on GitHub Pages
 
@@ -37,6 +37,7 @@ Aerial photos from Maanmittauslaitos are open but need a free key. Put it in `MM
 - Planet positions, the lit side of every planet, axis tilt and rotation are calculated for the chosen moment.
 - The background shows real stars down to magnitude 8 and the outline of the Milky Way.
 - Planet and Sun sizes on the overview are enlarged so they can be seen. The asteroid belt is drawn schematically.
+- Latest shows single Sentinel-2 pictures, 10 m per pixel, each with its own date. The newest one usually appears in the archive a few hours after the satellite passes. The page uses the cloud map that comes with every picture to find the newest pass that is clear over your view; that map is good but not perfect, thin haze and bright snow can fool it. Brightness is evened out for every date, so small colour differences between dates mean little.
 - Live clouds are infrared pictures from five geostationary weather satellites, usually 20 to 60 minutes old, turned into temperature. Low warm cloud can be missed and very cold ground can pass for cloud. The polar regions and other dates use the NOAA-20 satellite's last full UTC day.
 - Satellites are shown only if the public tracking catalogue has a recent orbit measurement for them: within 3 days for low orbits, 14 days for high ones. Between measurements the position is calculated with SGP4, normally good to a few kilometres.
 - The aurora layer is NOAA's OVATION forecast for the next hour or so. The glow is smooth, real curtains are not.
@@ -47,6 +48,8 @@ Aerial photos from Maanmittauslaitos are open but need a free key. Put it in `MM
 - CelesTrak allows one download of each group every 2 hours. The page keeps the data in the browser cache and never asks more often. If several devices share one internet address, some of them may be refused for a while.
 - EUMETSAT's map service is for personal and non-commercial use unless you agree otherwise with them. To turn it off, delete the two Meteosat entries in `liveClouds` in `config.js`.
 
+- Latest reads the picture files directly from the public archive. One screen is roughly 5 to 25 MB, Compare doubles that, so mind it on mobile data. Around Helsinki the archive was checked back to the summer of 2018, other places may start later.
+
 ## Sources and terms
 
 | What | Source | Terms |
@@ -54,6 +57,8 @@ Aerial photos from Maanmittauslaitos are open but need a free key. Put it in `MM
 | Planet positions | Astronomy Engine 2.1.19 | MIT |
 | Stars, constellation lines, Milky Way outline | d3-celestial by Olaf Frohn | BSD 3-Clause, notice below |
 | Imagery, 10 m | EOxCloudless 2025, EOX IT Services | CC BY-NC-SA 4.0, non-commercial use only |
+| Newest pictures and past dates | Copernicus Sentinel-2 L2A, open archive on AWS, catalogue Earth Search by Element 84 | free and open, credit "contains modified Copernicus Sentinel data" required |
+| Reader for the picture files | geotiff.js 3.0.5 with pako, @petamoriken/float16 and xml-utils | MIT, MIT and Zlib, MIT, CC0 |
 | Aerial photos | IGN France, swisstopo, basemap.at, PNOA/IGN España, USGS, GSI Japan | source credit required |
 | Street map and address search | OpenStreetMap, Nominatim | ODbL, OSMF server usage policies |
 | Labels on the imagery | EOX, OpenStreetMap data | source credit required |
@@ -113,3 +118,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+### geotiff.js, pako and float16 licences
+
+geotiff.js: Copyright (c) 2015 EOX IT Services GmbH. pako: Copyright (C) 2014-2017 by Vitaly Puzrin and Andrei Tuputcyn, its zlib part Copyright (C) 1995-2013 Jean-loup Gailly and Mark Adler. float16: Copyright (c) 2017-2025 Kenta Moriuchi. All three under the MIT License, whose text is the same as under satellite.js above.
