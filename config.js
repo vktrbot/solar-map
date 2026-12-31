@@ -111,11 +111,11 @@ window.MAP = {
     rovers: [
       { id: 'msl', name: 'Curiosity', place: 'Gale crater', tint: '#ffd447', landed: Date.UTC(2012, 7, 6, 5, 17, 57), sol0: Date.UTC(2012, 7, 5, 13, 49, 51),
         data: 'https://mars.nasa.gov/mmgis-maps/MSL/Layers/json/MSL_waypoints.json', page: 'https://science.nasa.gov/mission/msl-curiosity/location-map/',
-        last: { la: -4.82466475, lo: 137.3876138, sol: 5045, km: 38.16 },
+        last: { la: -4.829149, lo: 137.389694, sol: 5109, km: 38.58 },
         tiles: { url: 'https://mars.nasa.gov/mmgis-maps/MSL/Layers/MSL_Gale_HiRISE-LRGB_78quads/{z}/{x}/{y}.png', min: 10, max: 18, box: [137.3267, -4.8756, 137.4786, -4.5551] } },
       { id: 'm20', name: 'Perseverance', place: 'Jezero crater', tint: '#7fe0ff', landed: Date.UTC(2021, 1, 18, 20, 55), sol0: Date.UTC(2021, 1, 18, 4, 24, 10),
         data: 'https://mars.nasa.gov/mmgis-maps/M20/Layers/json/M20_waypoints.json', page: 'https://science.nasa.gov/mission/mars-2020-perseverance/location-map/',
-        last: { la: 18.43559434, lo: 77.23322287, sol: 2022, km: 45.25 },
+        last: { la: 18.435564, lo: 77.232744, sol: 2072, km: 45.28 },
         tiles: { url: 'https://mars.nasa.gov/mmgis-maps/M20/Layers/M20_HiRISE_RGB_CTX_mosaic_25cm_v7_Merge_LERC_clip/{z}/{x}/{y}.png', min: 10, max: 19, box: [77.1575, 18.2371, 77.5115, 18.5205] } }
     ],
     credit: 'Rover maps and positions: NASA/JPL-Caltech/University of Arizona'

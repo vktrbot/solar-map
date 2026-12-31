@@ -17,7 +17,7 @@ async function stops(url) {
       const list = (await answer.json()).features
         .map(f => [f.geometry?.coordinates?.[0], f.geometry?.coordinates?.[1], f.properties?.sol, f.properties?.dist_km ?? 0].map(Number))
         .filter(q => q.every(Number.isFinite))
-        .sort((a, b) => a[2] - b[2] || a[3] - b[3]);
+        .sort((a, b) => a[2] - b[2]);
       if (list.length < 100) throw new Error('only ' + list.length + ' stops');
       return list;
     } catch (error) {
