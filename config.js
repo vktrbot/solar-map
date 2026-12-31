@@ -98,6 +98,28 @@ window.MAP = {
     search: 'https://earth-search.aws.element84.com/v1/search',
     credit: 'Latest: contains modified <a href="https://dataspace.copernicus.eu">Copernicus Sentinel data</a>, via <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">AWS Open Data</a> and Element 84'
   },
+  // Mars: two global mosaics with a spare server each, and the maps and positions published by the rover teams
+  mars: {
+    color: { name: 'Mars colour mosaic', max: 7, url: 'https://astro.arcgis.com/arcgis/rest/services/OnMars/MDIM/MapServer/tile/{z}/{y}/{x}',
+      spare: { name: 'NASA Mars Trek', url: 'https://trek.nasa.gov/tiles/Mars/EQ/Mars_Viking_MDIM21_ClrMosaic_global_232m/1.0.0/default/default028mm/{z}/{y}/{x}.jpg' },
+      credit: 'Mars: Viking colour mosaic, NASA/JPL/USGS/Esri' },
+    sharp: { name: 'Mars CTX mosaic', max: 12, url: 'https://astro.arcgis.com/arcgis/rest/services/OnMars/CTX1/MapServer/tile/{z}/{y}/{x}',
+      spare: { name: 'NASA Mars Trek CTX', url: 'https://trek.nasa.gov/tiles/Mars/EQ/CTX_beta01_uncontrolled_5m_Caltech/1.0.0/default/default028mm/{z}/{y}/{x}.png' },
+      credit: '<a href="https://murray-lab.caltech.edu/CTX/">Global CTX Mosaic</a>, NASA/JPL/MSSS/Caltech Murray Lab/Esri' },
+    // A compact copy of the rover files, refreshed twice a day by .github/workflows/rovers.yml in this repository
+    mirror: 'https://raw.githubusercontent.com/vktrbot/solar-map/data/rovers.json',
+    rovers: [
+      { id: 'msl', name: 'Curiosity', place: 'Gale crater', tint: '#ffd447', landed: Date.UTC(2012, 7, 6, 5, 17, 57), sol0: Date.UTC(2012, 7, 5, 13, 49, 51),
+        data: 'https://mars.nasa.gov/mmgis-maps/MSL/Layers/json/MSL_waypoints.json', page: 'https://science.nasa.gov/mission/msl-curiosity/location-map/',
+        last: { la: -4.82466475, lo: 137.3876138, sol: 5045, km: 38.16 },
+        tiles: { url: 'https://mars.nasa.gov/mmgis-maps/MSL/Layers/MSL_Gale_HiRISE-LRGB_78quads/{z}/{x}/{y}.png', min: 10, max: 18, box: [137.3267, -4.8756, 137.4786, -4.5551] } },
+      { id: 'm20', name: 'Perseverance', place: 'Jezero crater', tint: '#7fe0ff', landed: Date.UTC(2021, 1, 18, 20, 55), sol0: Date.UTC(2021, 1, 18, 4, 24, 10),
+        data: 'https://mars.nasa.gov/mmgis-maps/M20/Layers/json/M20_waypoints.json', page: 'https://science.nasa.gov/mission/mars-2020-perseverance/location-map/',
+        last: { la: 18.43559434, lo: 77.23322287, sol: 2022, km: 45.25 },
+        tiles: { url: 'https://mars.nasa.gov/mmgis-maps/M20/Layers/M20_HiRISE_RGB_CTX_mosaic_25cm_v7_Merge_LERC_clip/{z}/{x}/{y}.png', min: 10, max: 19, box: [77.1575, 18.2371, 77.5115, 18.5205] } }
+    ],
+    credit: 'Rover maps and positions: NASA/JPL-Caltech/University of Arizona'
+  },
   // Address search. Policy: https://operations.osmfoundation.org/policies/nominatim/
   search: { url: 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=en&q=' }
 };
