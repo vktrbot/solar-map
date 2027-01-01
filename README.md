@@ -1,6 +1,6 @@
 # Solar system now
 
-A real-time map of the solar system: orbits, planet globes, a detailed map of Earth made from open imagery, live clouds, satellites, the aurora forecast and the sky over your place. Latest opens the newest satellite picture of any place and compares it with earlier years. Mars has its own detailed map with the positions and paths of Curiosity and Perseverance. Everything is calculated in the browser, no server is needed.
+A real-time map of the solar system: orbits, planet globes, a detailed map of Earth made from open imagery, live clouds, satellites, the aurora forecast and the sky over your place. Latest opens the newest satellite picture of any place and compares it with earlier years. Mars has its own detailed map with the positions and paths of Curiosity and Perseverance. Webcams shows public cameras, with their latest picture where the owner allows it. Everything is calculated in the browser, no server is needed.
 
 ## Publishing on GitHub Pages
 
@@ -28,9 +28,9 @@ Opening `index.html` with a double click will not work, because the browser does
 
 A "Not responding" line with the name of the source appears under the map. The map keeps working on the built-in NASA mosaic (1.2 km per pixel). All source addresses are in `config.js`.
 
-## Rover positions
+## Rover positions and webcams
 
-`.github/workflows/rovers.yml` runs on GitHub twice a day. It reads NASA's two lists of rover stops, makes one small file of them and saves it in a separate branch called `data`, which the page reads. The site itself is not touched. If the repository gets another owner or name, change the `mirror` address in `config.js`. GitHub pauses such jobs after 60 days without changes in the repository: open the Actions tab, choose Rover positions and press Enable. Without the copy the page asks NASA directly, and if that fails too, it shows the last position saved in `config.js` with its date.
+`.github/workflows/rovers.yml` runs on GitHub twice a day. It reads NASA's two lists of rover stops and the four webcam lists, makes two files of them and saves them in a separate branch called `data`, which the page reads. The site itself is not touched. If the repository gets another owner or name, change the `mirror` and `cams` addresses in `config.js`. GitHub pauses such jobs after 60 days without changes in the repository: open the Actions tab, choose Rovers and webcams and press Enable. Without the copy there are no webcams, and for the rovers the page asks NASA directly, and if that fails too, it shows the last position saved in `config.js` with its date.
 
 ## Finland
 
@@ -44,6 +44,7 @@ Aerial photos from Maanmittauslaitos are open but need a free key. Put it in `MM
 - Latest shows single Sentinel-2 pictures, 10 m per pixel, each with its own date. The newest one usually appears in the archive a few hours after the satellite passes. The page uses the cloud map that comes with every picture to find the newest pass that is clear over your view; that map is good but not perfect, thin haze and bright snow can fool it. Brightness is evened out for every date, so small colour differences between dates mean little.
 - The Mars map is a set of mosaics made over many years: Viking colour at 230 m per pixel, then the grey CTX mosaic at 5 m per pixel, tinted with the Viking colours, and the rover teams' colour maps at 25 to 30 cm per pixel around Curiosity and Perseverance. Beyond those two areas the zoom stops at the CTX level, and the poles are less sharp.
 - Rover positions and paths are NASA's published lists of stops, usually a few days behind. Between two stops the path is a straight line. Local time on Mars is true solar time, calculated for the rover's position.
+- Webcams are only cameras whose owners publish them. Pictures are shown for MeteoSwiss, foto-webcam.eu and the Finnish road cameras; all other cameras open on the owner's page. Addresses from OpenStreetMap can be out of date, and addresses that are only an IP number are left out, because those cameras are often public by mistake.
 - Live clouds are infrared pictures from five geostationary weather satellites, usually 20 to 60 minutes old, turned into temperature. Low warm cloud can be missed and very cold ground can pass for cloud. The polar regions and other dates use the NOAA-20 satellite's last full UTC day.
 - Satellites are shown only if the public tracking catalogue has a recent orbit measurement for them: within 3 days for low orbits, 14 days for high ones. Between measurements the position is calculated with SGP4, normally good to a few kilometres.
 - The aurora layer is NOAA's OVATION forecast for the next hour or so. The glow is smooth, real curtains are not.
@@ -71,6 +72,10 @@ Aerial photos from Maanmittauslaitos are open but need a free key. Put it in `MM
 | Mars, colour mosaic | Viking MDIM 2.1 coloured by NASA Ames, tiles by Esri, spare copy at NASA Mars Trek | credit NASA/JPL/USGS/Esri |
 | Mars, 5 m mosaic | Global CTX Mosaic by the Murray Lab at Caltech, tiles by Esri, spare copy at NASA Mars Trek | credit NASA/JPL/MSSS/Caltech Murray Lab/Esri |
 | Rover maps, positions and paths | NASA/JPL-Caltech, University of Arizona (HiRISE), from the public rover maps at mars.nasa.gov | credit required |
+| Webcams, Switzerland | MeteoSwiss weather cameras, list from data.geo.admin.ch | open data, source required |
+| Webcams, Alps | www.foto-webcam.eu and the camera operators | current picture may be embedded uncropped when it links to the camera's page |
+| Webcams, Finland | Fintraffic / digitraffic.fi | CC BY 4.0 |
+| Webcams, world | OpenStreetMap contributors, through the Overpass API | ODbL, links only |
 | Live clouds | GOES (NOAA) and Himawari-9 (JMA) through NASA GIBS | open data |
 | Live clouds, Europe, Africa, Indian Ocean | Meteosat-12 and Meteosat-9, EUMETSAT EUMETView | credit "© EUMETSAT" required, personal and non-commercial use |
 | Temperature scale of the Meteosat pictures | Hurrix by aunai-org | MIT |

@@ -84,6 +84,12 @@ canvas:active{cursor:grabbing}
    <button id="z-reset" aria-label="Reset view"><svg viewBox="0 0 20 20"><path d="M4 10a6 6 0 1 0 2-4.5M6 2v4h4"/></svg></button>
   </div>
  </div>
+ <div id="cam" role="dialog" aria-label="Webcam" hidden>
+  <div id="cam-h"><b id="cam-n"></b><button id="cam-x" aria-label="Close"><svg viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+  <a id="cam-a" target="_blank" rel="noopener"><img id="cam-pic" alt="" referrerpolicy="strict-origin-when-cross-origin"></a>
+  <p id="cam-s"></p>
+  <div id="cam-f"><div id="cam-step" hidden><button id="cam-p" aria-label="Previous picture">&#8249;</button><span id="cam-k"></span><button id="cam-q" aria-label="Next picture">&#8250;</button></div><a id="cam-go" target="_blank" rel="noopener"></a></div>
+ </div>
  <div class="tools">
   <div class="chips" role="group" aria-label="Go to" id="area"><button data-v="all">All</button><button data-v="inner">Inner</button><button data-v="sky"><i style="background:linear-gradient(#1b2f63 55%,#2f7d5a 55%)"></i>My sky</button></div>
   <div class="seg" role="group" aria-label="Distance scale" id="scale"><button data-v="0">Compact scale</button><button data-v="1">True scale</button></div>
@@ -98,7 +104,7 @@ canvas:active{cursor:grabbing}
     <div class="step" id="fresh-new"><button id="fresh-prev" aria-label="Older picture">&#8249;</button><p><b id="fresh-t"></b><small id="fresh-s"></small></p><button id="fresh-next" aria-label="Newer picture">&#8250;</button></div>
     <button id="cmp">Compare</button>
    </div>
-   <div class="chips" role="group" aria-label="Layers"><button id="dusk">Tonight</button><button id="ink">Labels</button><button id="air">Clouds: live</button><button id="sats">Satellites</button><button id="aur">Aurora</button><button id="noon">No night</button><button id="here">Where am I</button></div>
+   <div class="chips" role="group" aria-label="Layers"><button id="dusk">Tonight</button><button id="ink">Labels</button><button id="air">Clouds: live</button><button id="sats">Satellites</button><button id="cams">Webcams</button><button id="aur">Aurora</button><button id="noon">No night</button><button id="here">Where am I</button></div>
    <div class="chips" role="group" aria-label="Satellite groups" id="fleets"></div>
   </div>
   <div id="marsbar" hidden>
@@ -146,6 +152,10 @@ h3{margin:0;font-weight:500;font-size:20px}h4{margin:18px 0 0;font-weight:500;fo
 #marsbar{display:flex;flex-wrap:wrap;gap:8px 10px;grid-column:1/-1}#marsbar[hidden],#crew-card[hidden],#crew-card [hidden]{display:none}#crew{flex:1 1 240px}#marsbar .chips{flex:0 1 auto}
 #crew-card{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border:1px solid var(--line);border-radius:18px;background:#0a0e17cc;padding:10px 14px}#crew-card p{flex:1 1 260px;display:block!important;text-align:left}#marsbar:not([hidden])~#hint{display:none}#crew-card b{display:block;font-weight:500;font-size:17px;line-height:1.25}#crew-card small{display:block;font-size:14px;line-height:1.35;color:var(--dim);margin-top:2px}#crew-card>div{display:flex;gap:8px}
 #crew-card button,#crew-card a{display:flex;align-items:center;border:1px solid var(--line);border-radius:20px;min-height:40px;padding:0 14px;font-size:15px;color:inherit;text-decoration:none}
+#cam{position:fixed;z-index:6;left:12px;right:12px;bottom:12px;background:#0d1320f5;border:1px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 12px 40px #000a}#cam[hidden],#cam [hidden]{display:none}
+#cam-h{display:flex;align-items:center;gap:8px;margin-bottom:8px}#cam-h b{flex:1;font-weight:500;font-size:17px;line-height:1.25;overflow-wrap:anywhere}#cam-x{width:44px;height:44px;margin:-8px -8px -8px 0;flex:none}#cam-x svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round}
+#cam-pic{display:block;width:100%;height:auto;min-height:60px;max-height:46vh;object-fit:contain;background:#05080f;border-radius:10px}#cam-s{font-size:14px;line-height:1.35;color:var(--dim);margin:8px 0;text-align:left}
+#cam-f{display:flex;align-items:center;justify-content:space-between;gap:10px}#cam-step{display:flex;align-items:center;font-size:15px}#cam-step button{width:44px;height:40px;font-size:26px;line-height:1}#cam-go{margin-left:auto;border:1px solid var(--line);border-radius:20px;min-height:40px;padding:0 16px;display:flex;align-items:center;color:inherit;text-decoration:none;font-size:15px;overflow-wrap:anywhere}
 #fresh[hidden],#fresh [hidden]{display:none!important}#fresh{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;flex:1 1 100%}#fresh>button{border:1px solid var(--line);border-radius:22px;padding:0 16px;min-height:44px;font-size:16px;background:#0a0e17cc}#fresh>button[aria-pressed=true]{background:var(--ink);color:#0a0e17;border-color:var(--ink)}
 .step{flex:1 1 270px;display:flex;align-items:center;border:1px solid var(--line);border-radius:22px;background:#0a0e17cc;min-height:52px}.step>button{width:44px;align-self:stretch;font-size:26px;line-height:1;flex:none}.step>button:disabled{opacity:.3}.step p{flex:1;padding:5px 2px;text-align:center}.step b{display:block;font-weight:500;font-size:16px;line-height:1.2}.step small{display:block;font-size:13px;color:var(--dim);line-height:1.25}
 .step select{background:#161e2e;color:var(--ink);border:0;border-radius:14px;font:inherit;font-size:14px;padding:5px 6px;margin-right:9px;flex:none}
@@ -160,7 +170,7 @@ h3{margin:0;font-weight:500;font-size:20px}h4{margin:18px 0 0;font-weight:500;fo
 @media(min-width:980px){
  .tools{gap:8px 12px;padding-bottom:18px}
  .chips{gap:5px}.chips button{min-height:36px;padding:0 10px;font-size:14px;gap:6px}
- #earthbar{display:flex;flex-wrap:wrap;gap:8px 10px}#fresh{order:2}#marsbar .chips{order:0;flex-wrap:nowrap}#marsbar .chips button,#crew button{min-height:38px}#crew{max-width:460px}#earthbar input{flex:1 1 240px}#earthbar .chips{order:3;flex-wrap:nowrap;overflow:visible}#earthbar #found{order:2;flex-basis:100%}#earthbar .chips button{min-height:34px;padding:0 9px}
+ #earthbar{display:flex;flex-wrap:wrap;gap:8px 10px}#fresh{order:2}#cam{position:absolute;left:auto;right:24px;top:24px;bottom:auto;width:min(420px,calc(100% - 48px))}#cam-pic{max-height:42vh}#marsbar .chips{order:0;flex-wrap:nowrap}#marsbar .chips button,#crew button{min-height:38px}#crew{max-width:460px}#earthbar input{flex:1 1 240px}#earthbar .chips{order:3;flex-wrap:nowrap;overflow:visible}#earthbar #found{order:2;flex-basis:100%}#earthbar .chips button{min-height:34px;padding:0 9px}
  #earthbar .seg button,#earthbar input,#side button{min-height:38px}
  #earthbar:not([hidden])~p{display:none}#side:not([hidden])~#credit{grid-column:auto;order:3}#side:not([hidden]){order:3}
 }
@@ -203,6 +213,7 @@ h3{margin:0;font-weight:500;font-size:20px}h4{margin:18px 0 0;font-weight:500;fo
   <p>Aurora is the <a href="https://www.swpc.noaa.gov/products/aurora-30-minute-forecast" style="color:inherit">OVATION forecast</a> of NOAA's Space Weather Prediction Center, the chance of seeing it overhead. Its glow is drawn smooth: the real curtains change by the second.</p>
   <p>My sky is computed for the chosen place and moment. Times are in your device's time zone. Trees, houses and weather are not taken into account.</p>
   <p>Borders and city names are from <a href="https://www.naturalearthdata.com/" style="color:inherit">Natural Earth</a>, disputed borders are dashed.</p>
+  <p>Webcams are cameras whose owners publish them: the weather cameras of MeteoSwiss, foto-webcam.eu in the Alps, road cameras in Finland, and cameras around the world whose address is written in OpenStreetMap. White marks show the picture here, blue ones open the owner's page. They always show the present, whatever date is set on the map.</p>
   <p>Mars gets sharper as you zoom in: the Viking colour mosaic at 230 m per pixel, then the Global CTX Mosaic at 5 m per pixel, which is grey and tinted here with the Viking colours. Around Curiosity and Perseverance come the colour maps of the rover teams, 25 to 30 cm per pixel. These are mosaics of many years, not live pictures.</p>
   <p>Rover positions and paths are NASA's published lists of stops, usually a few days behind. Between two stops the path is drawn as a straight line. Pick a date in the past, or press Day/s, and the rover moves along it.</p>
   <p>Planet maps: Earth from NASA imagery (Blue Marble and night lights). The Sun, Mercury, Venus, Mars from afar, Jupiter, Saturn with its rings and Uranus from <a href="https://www.solarsystemscope.com/textures/" style="color:inherit">Solar System Scope</a>, Neptune from <a href="https://github.com/CelestiaProject/CelestiaContent" style="color:inherit">Celestia</a> (ItzImcool, NASA/JPL), all <a href="https://creativecommons.org/licenses/by/4.0/" style="color:inherit">CC BY 4.0</a>, resized, with Mars colour-corrected. Stars and the Milky Way outline from <a href="https://github.com/ofrohn/d3-celestial" style="color:inherit">d3-celestial</a>, which also gives the constellation lines and star names.</p>
@@ -213,8 +224,8 @@ h3{margin:0;font-weight:500;font-size:20px}h4{margin:18px 0 0;font-weight:500;fo
 
 <script src="astronomy.browser.min.js"></script>
 <!-- raise the number after ?v= together with every update of these files, so that browsers do not mix old and new ones -->
-<script src="satellite.min.js?v=10"></script>
-<script src="config.js?v=10"></script>
+<script src="satellite.min.js?v=11"></script>
+<script src="config.js?v=11"></script>
 <script>
 {
 const $=i=>document.getElementById(i), A=window.Astronomy, AU=149597870.7, TAU=Math.PI*2, RAD=Math.PI/180;
@@ -523,7 +534,7 @@ const ceiling=()=>{if(near()===mars)return MC?MARS_R/marsFinest()/(globeR()/cam.
 let creditText='';
 function credit(){const box=$('credit');let t='';
  if(near()===earth&&cam.g===1){const a=[];const dead=n=>tally[n]&&!tally[n].ok&&tally[n].bad>5;
-  if(S.kind==='osm')a.push(CFG.scheme.credit);else{const h=PHOTO.on&&PHOTO.z>=14&&aerialHere();if(PHOTO.on&&PHOTO.z>7&&!(dead(CFG.satellite.name)&&!h))a.push(...(h?[h.credit]:[CFG.satellite.credit]));else a.push('Imagery: NASA Blue Marble');if(freshOn()&&(FRESH.sheet.on||BEFORE.sheet.on))a.push(CFG.latest.credit)}
+  if(S.kind==='osm')a.push(CFG.scheme.credit);else{const h=PHOTO.on&&PHOTO.z>=14&&aerialHere();if(PHOTO.on&&PHOTO.z>7&&!(dead(CFG.satellite.name)&&!h))a.push(...(h?[h.credit]:[CFG.satellite.credit]));else a.push('Imagery: NASA Blue Marble');if(freshOn()&&(FRESH.sheet.on||BEFORE.sheet.on))a.push(CFG.latest.credit);if(S.cams&&CAMS.list)a.push(CFG.cams.credit)}
   if(CLOUD.o>0&&S.kind!=='osm'&&S.air&&seeking())a.push('Loading live clouds…');
   else if(CLOUD.o>0&&S.kind!=='osm'&&S.air){const now=cloudsLive();if(now){const [x,y]=cloudAge(),us=GEO.list.some(q=>q.tiles),eu=GEO.list.some(q=>q.wms);a.push('Clouds: live infrared, '+[us&&CFG.liveCredit[0],eu&&CFG.liveCredit[1]].filter(Boolean).join(', ')+', '+(x===y?x:x+' to '+y)+' min old')}
    if(CLOUD.on)a.push((now?'Polar clouds':'Clouds')+': '+CFG.clouds.credit+' '+dfmt.format(new Date(cloudKey+'T12:00:00Z')))}
@@ -587,7 +598,7 @@ function globe(p,x,y,r,B){
 function closeUp(){ // the map fades out while the body grows into a globe
  const g=cam.g,e=g*g*(3-2*g),cxx=W/2,cyy=H/2-lift,s=np.s||[cxx,cyy],r0=np.R0||8,r=r0*Math.pow(globeR()/r0,e),x=s[0]+(cxx-s[0])*e,y=s[1]+(cyy-s[1])*e;
  if(g<1){cx.globalCompositeOperation='destination-out';cx.globalAlpha=e;cx.fillRect(0,0,W,H);cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
- const B=nearAxes(),n=np.sun;if(ready(np)){if(np===earth)detail(r);else if(np===mars)marsDetail(r);globe(np,x,y,r,B);if(np===mars)marsInk(B,x,y,r);if(np===earth){ink(B,x,y,r);satellites(B,x,y,r);splitLine()}}else ball(np,x,y,r,dot(n,B[0]),-dot(n,B[1]));
+ const B=nearAxes(),n=np.sun;if(ready(np)){if(np===earth)detail(r);else if(np===mars)marsDetail(r);globe(np,x,y,r,B);if(np===mars)marsInk(B,x,y,r);if(np===earth){ink(B,x,y,r);satellites(B,x,y,r);camInk(B,x,y,r);splitLine()}}else ball(np,x,y,r,dot(n,B[0]),-dot(n,B[1]));
  if(np===earth&&e>.8&&cam.gz<3&&dot(n,B[2])>.12){const X=x+dot(n,B[0])*r,Y=y-dot(n,B[1])*r,t='Sun overhead';cx.globalAlpha=(e-.8)*5;cx.strokeStyle='#ffd447';cx.fillStyle='#ffd447';cx.lineWidth=2;cx.beginPath();cx.arc(X,Y,8,0,TAU);cx.stroke();cx.beginPath();cx.arc(X,Y,2.5,0,TAU);cx.fill();
   cx.font=`500 15px ${FONT}`;cx.textBaseline='middle';const w=cx.measureText(t).width,L=X+14+w<W-4;cx.textAlign=L?'left':'right';cx.lineWidth=4;cx.strokeStyle='rgba(3,6,12,.75)';cx.strokeText(t,X+(L?14:-14),Y);cx.fillText(t,X+(L?14:-14),Y);cx.globalAlpha=1}}
 function aim(ts){const p=near();if(!p)return;let v=null;
@@ -782,8 +793,8 @@ const iso=t=>new Date(t).toISOString().slice(0,19)+'Z',LEVEL=2*Math.PI*6378137;
 const LAB={n:0,wait:new Map(),up:null,
  heard(m){if(m.tally){const c=tally[m.tally]||(tally[m.tally]={ok:0,bad:0});m.ok?c.ok++:c.bad++;return}const w=LAB.wait.get(m.id);LAB.wait.delete(m.id);if(w)w.done(m.out)},
  start(){return LAB.up||(LAB.up=new Promise(done=>{
-   const plainly=()=>{const e=document.createElement('script');e.src='clouds.js?v=10';e.onload=()=>{window.CloudLab.listen(LAB.heard);done({ask:(id,ask)=>window.CloudLab.work(id,ask).then(out=>LAB.heard({id,out})),stop:l=>l.forEach(window.CloudLab.stop)})};e.onerror=()=>done(null);document.head.append(e)};
-   try{if(!new OffscreenCanvas(1,1).getContext('2d'))throw 0;const w=new Worker('clouds.js?v=10');w.onmessage=e=>LAB.heard(e.data);w.onerror=e=>{console.error(e.message||'clouds.js');for(const [,q] of LAB.wait)q.done(null);LAB.wait.clear()};done({ask:(id,ask)=>w.postMessage({id,ask}),stop:l=>w.postMessage({stop:l})})}catch(e){plainly()}}))},
+   const plainly=()=>{const e=document.createElement('script');e.src='clouds.js?v=11';e.onload=()=>{window.CloudLab.listen(LAB.heard);done({ask:(id,ask)=>window.CloudLab.work(id,ask).then(out=>LAB.heard({id,out})),stop:l=>l.forEach(window.CloudLab.stop)})};e.onerror=()=>done(null);document.head.append(e)};
+   try{if(!new OffscreenCanvas(1,1).getContext('2d'))throw 0;const w=new Worker('clouds.js?v=11');w.onmessage=e=>LAB.heard(e.data);w.onerror=e=>{console.error(e.message||'clouds.js');for(const [,q] of LAB.wait)q.done(null);LAB.wait.clear()};done({ask:(id,ask)=>w.postMessage({id,ask}),stop:l=>w.postMessage({stop:l})})}catch(e){plainly()}}))},
  async ask(ask,live){const q=await LAB.start();if(!q||!live())return null;const id=++LAB.n;return new Promise(done=>{LAB.wait.set(id,{done,live});q.ask(id,ask)})},
  async sweep(){const l=[];for(const [id,w] of LAB.wait)if(!w.live()){l.push(id);LAB.wait.delete(id);w.done(null)}if(l.length)(await LAB.start())?.stop(l)}};
 const joined=(list,polar)=>async(z,x,y,live)=>{const b=await LAB.ask({list,polar,z,x,y},live);return b&&[b,0,0,256]};
@@ -808,7 +819,7 @@ const cloudAge=()=>{const t=GEO.list.map(s=>s.slot);return [Date.now()-Math.max(
 // ---------- the sky over your place ----------
 const SV={az:180,alt:32,fov:96},vc={...SV};let SKY=null,seen_=null;
 const isSky=()=>S.area==='sky';
-async function skyLoad(){if(SKY)return;SKY={lines:[],stars:[]};try{const q=await fetch('sky.json?v=10'),j=await q.json(),v=(a,b)=>spot(b,a);SKY={lines:j.lines.map(([n,rank,x,y,L])=>({n,rank,c:v(x,y),L:L.map(l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push(v(l[i]/100,l[i+1]/100));return o})})),stars:j.stars.map(([n,x,y,m])=>({n,m,v:v(x,y)}))};dirty=true}catch(e){console.error(e)}}
+async function skyLoad(){if(SKY)return;SKY={lines:[],stars:[]};try{const q=await fetch('sky.json?v=11'),j=await q.json(),v=(a,b)=>spot(b,a);SKY={lines:j.lines.map(([n,rank,x,y,L])=>({n,rank,c:v(x,y),L:L.map(l=>{const o=[];for(let i=0;i<l.length;i+=2)o.push(v(l[i]/100,l[i+1]/100));return o})})),stars:j.stars.map(([n,x,y,m])=>({n,m,v:v(x,y)}))};dirty=true}catch(e){console.error(e)}}
 const watcher=()=>new A.Observer(place?.la||0,place?.lo||0,0);
 const altAz=(id,t,o)=>{const T=A.MakeTime(new Date(t)),q=A.Equator(id,T,o,true,true),h=A.Horizon(T,o,q.ra,q.dec,null);return {alt:h.altitude,az:h.azimuth}};
 const sunAlt=(t,o)=>altAz('Sun',t,o).alt;
@@ -899,7 +910,7 @@ function above(){
 // ---------- Latest: the newest Sentinel-2 pictures of this place, and a before/after comparison ----------
 const DAY=864e5,EYE={n:0,wait:new Map(),w:null,
  heard(m){const q=EYE.wait.get(m.id);EYE.wait.delete(m.id);if(q)q.done(m.bad?{bad:1}:{out:m.out});else if(m.out?.close)m.out.close()},
- ask(type,data,live){if(!EYE.w){try{EYE.w=new Worker('latest.js?v=10');EYE.w.onmessage=e=>EYE.heard(e.data);EYE.w.onerror=e=>{console.error(e.message||'latest.js');for(const q of EYE.wait.values())q.done({bad:1});EYE.wait.clear()};if(TOUCH)EYE.w.postMessage({room:45e6})}catch(e){return Promise.resolve({bad:1})}}
+ ask(type,data,live){if(!EYE.w){try{EYE.w=new Worker('latest.js?v=11');EYE.w.onmessage=e=>EYE.heard(e.data);EYE.w.onerror=e=>{console.error(e.message||'latest.js');for(const q of EYE.wait.values())q.done({bad:1});EYE.wait.clear()};if(TOUCH)EYE.w.postMessage({room:45e6})}catch(e){return Promise.resolve({bad:1})}}
   const id=++EYE.n;return new Promise(done=>{EYE.wait.set(id,{done,live});EYE.w.postMessage({id,type,data})})},
  sweep(){const l=[];for(const [id,q] of EYE.wait)if(!q.live()){l.push(id);EYE.wait.delete(id);q.done({})}if(l.length)EYE.w.postMessage({stop:l})}};
 const freshOn=()=>S.kind==='new'&&near()===earth,NEAR=90; // metres per pixel from which one picture is worth opening
@@ -1034,6 +1045,45 @@ function marsPanel(){const on=near()===mars&&!!MC;$('marsbar').hidden=!on;if(!on
  else{const past=c.path&&h.i<c.path.length-1,q=sunOver(h.la,h.lo);s=past?`On this date: ${solText(c,solAt(c,S.t))}, ${n2.format(h.km)} km driven.`:`${n2.format(h.km)} km driven. Latest position from NASA: ${solText(c,last.sol)}.`;s+=` Local time ${q.clock}, ${q.up>0?'the Sun is '+n0.format(q.up)+'° up':'night'}.`;if(!c.path)s+=crewLoad.done?' The path did not load, so this is the last position saved with the page.':' Loading the path…'}
  $('crew-t').textContent=t;$('crew-s').textContent=s;$('crew-path').hidden=!c.path;$('crew-nasa').href=c.page}
 
+// ---------- public webcams ----------
+const CAMS={list:null,busy:false,at:-1e9,lev:{},hits:[],open:null,i:0,view:0};
+const KIND={meteo:{tint:'#ffffff',by:'MeteoSwiss',rate:'New picture every 10 minutes'},foto:{tint:'#ffffff',by:'foto-webcam.eu',rate:'New picture about every 10 minutes'},fin:{tint:'#ffffff',by:'Fintraffic / digitraffic.fi, CC BY 4.0',rate:'New picture about every 10 minutes'},link:{tint:'#9fd0ff'}};
+const webLink=t=>{try{const u=new URL(t);return /^https?:$/.test(u.protocol)?u.href:''}catch(e){return ''}};
+async function camsLoad(){if(CAMS.list||CAMS.busy||!CFG.cams)return;if(performance.now()-CAMS.at<2e4)return;CAMS.busy=true;CAMS.at=performance.now();press();
+ try{const q=await fetch(CFG.cams.list,{cache:'no-cache'});if(!q.ok)throw new Error(q.status);const j=(await q.json()).parts,o=[];
+  for(const [k,p] of Object.entries(j))for(const [lo,la,n,x] of p.rows){const pic=k==='meteo'||k==='fin'||k==='foto'&&!x.includes('/'),c={lo,la,n,k:pic?k:'link',u:'',pics:[],x:turnOf(lo),y:mercY(la)};
+   if(k==='meteo'){c.pics=[webLink(x)];c.u=webLink(x.replace(/\/thumbnail$/,''))}else if(k==='fin'){c.pics=x.split(',').filter(v=>/^C\d+$/.test(v)).map(v=>'https://weathercam.digitraffic.fi/'+v+'.jpg');c.u=''}else if(pic){c.u='https://www.foto-webcam.eu/webcam/'+encodeURIComponent(x)+'/';c.pics=[c.u+'current/720.jpg']}else c.u=webLink(x);
+   if(c.u||c.pics.length)o.push(c)}
+  CAMS.list=o;CAMS.lev={}}catch(e){console.warn('webcams',e.message);CAMS.bad=true}CAMS.busy=false;if(CAMS.list)CAMS.bad=false;hot=0;dirty=true;press()}
+function camGroups(L){ // cameras closer than about 70 pixels at this zoom level share one mark; the grid is fixed to the ground, so marks do not jump while the map moves
+ if(CAMS.lev[L])return CAMS.lev[L];const N=2**L*3.6,m=new Map();for(const c of CAMS.list){const k=Math.floor(c.x*N)+'/'+Math.floor(c.y*N),g=m.get(k);if(g)g.push(c);else m.set(k,[c])}
+ const mid=l=>{let a=0,b=0;for(const c of l){a+=c.x;b+=c.y}return [a/l.length*N,b/l.length*N]}; // neighbours across a grid line that would overlap are joined
+ for(const k of [...m.keys()].sort((a,b)=>m.get(b).length-m.get(a).length)){const l=m.get(k);if(!l)continue;const [i,j]=k.split('/').map(Number),[a,b]=mid(l);for(let u=-1;u<2;u++)for(let w=-1;w<2;w++){const q=(i+u)+'/'+(j+w),g=u||w?m.get(q):null;if(!g)continue;const [e,f]=mid(g);if(Math.hypot(e-a,f-b)<.42){l.push(...g);m.delete(q)}}}
+ const o=[...m.values()].map(l=>{const la=l.reduce((a,c)=>a+c.la,0)/l.length,lo=l.reduce((a,c)=>a+c.lo,0)/l.length;let w=0;for(const c of l)w=Math.max(w,Math.hypot(c.la-l[0].la,(c.lo-l[0].lo)*Math.cos(la*RAD))*111195);return {l,la,lo,w,v:spot(la,lo),pic:l.some(c=>c.k!=='link')}});const ks=Object.keys(CAMS.lev);if(ks.length>5)delete CAMS.lev[ks[0]];return CAMS.lev[L]=o}
+function camInk(B,x,y,r){CAMS.hits=[];if(!S.cams||!CAMS.list||cam.g<1)return;const [E,U_,T]=B,Hb=wideScreen()?H-B0+4:H,L=Math.max(1,Math.min(22,Math.floor(Math.log2(TAU*r/256)))),near_=1-Math.min(1,(Math.hypot(W/2,Hb)/r)**2/2),edge=Math.max(.12,r>Math.max(W,Hb)?near_-.02:.12);
+ cx.save();cx.textAlign='center';cx.textBaseline='middle';const mine=CAMS.open&&CAMS.open[CAMS.i];
+ for(const g of camGroups(L)){const d=g.v[0]*T[0]+g.v[1]*T[1]+g.v[2]*T[2];if(d<edge)continue;const X=x+(g.v[0]*E[0]+g.v[1]*E[1]+g.v[2]*E[2])*r,Y=y-(g.v[0]*U_[0]+g.v[1]*U_[1]+g.v[2]*U_[2])*r;if(X<-20||X>W+20||Y<-20||Y>Hb+12||X<headBox[0]+14&&Y<headBox[1]+14)continue;
+  const n=g.l.length,on=mine&&g.l.includes(mine),q=n>1?Math.min(19,11+Math.log2(n)*1.1):12;CAMS.hits.push([g,X,Y,q]);
+  cx.beginPath();cx.arc(X,Y,q,0,TAU);cx.fillStyle=on?'#ffd447':'rgba(10,14,23,.86)';cx.fill();cx.lineWidth=1.6;cx.strokeStyle=on?'#0a0e17':g.pic?'#fff':'#9fd0ff';cx.stroke();cx.fillStyle=on?'#0a0e17':g.pic?'#fff':'#bfe0ff';
+  if(n>1){cx.font=`600 ${n>999?11:12.5}px ${FONT}`;cx.fillText(n>999?Math.round(n/100)/10+'k':n,X,Y+.5)}
+  else{cx.beginPath();cx.roundRect(X-6,Y-3.6,8,7.2,1.6);cx.fill();cx.beginPath();cx.moveTo(X+2.8,Y-.7);cx.lineTo(X+6.4,Y-3.1);cx.lineTo(X+6.4,Y+3.1);cx.lineTo(X+2.8,Y+.7);cx.fill()}}
+ cx.restore()}
+function tapCam(X,Y){let b=null,d=14;for(const h of CAMS.hits){const q=Math.hypot(h[1]-X,h[2]-Y)-h[3];if(q<d){d=q;b=h[0]}}if(!b)return false;
+ const m=mpp(),full=S.gz>=ceiling()*.6;if(b.l.length>1&&!full&&b.w/m>3&&!(b.w<60)){S.side='';S.glat=b.la;S.glon=b.lo;cam.na=null;aimT=performance.now();S.gz=Math.min(ceiling(),S.gz*Math.min(8,Math.max(2.2,Math.min(W,H)*.35/(b.w/m))));dirty=true;return true}
+ openCam(b.l,X,Y);return true}
+function openCam(l,X,Y){CAMS.open=l;CAMS.i=0;CAMS.view=0;if(!wideScreen()||X>W-470&&Y<400){ // keep the mark clear of the card
+  const c=l[0];S.side='';S.glat=c.la;S.glon=c.lo;cam.na=null;aimT=performance.now()}hot=0;dirty=true;camCard()}
+const closeCam=()=>{if(!CAMS.open)return;CAMS.open=null;hot=0;dirty=true;camCard()};
+let camShown='';function camCard(){const box=$('cam'),l=S.cams&&near()===earth?CAMS.open:null;box.hidden=!l;if(!l){camShown='';$('cam-pic').removeAttribute('src');return}
+ const c=l[CAMS.i],K=KIND[c.k],p=c.pics[CAMS.view],host=c.u?new URL(c.u).hostname.replace(/^www\./,''):'',key=CAMS.i+'|'+(p||c.u);if(key===camShown)return;camShown=key;
+ const total=l.reduce((a,q)=>a+Math.max(1,q.pics.length),0),k=l.slice(0,CAMS.i).reduce((a,q)=>a+Math.max(1,q.pics.length),0)+CAMS.view+1;
+ $('cam-n').textContent=c.n||host||'Webcam';$('cam-step').hidden=total<2;$('cam-k').textContent=k+' of '+total;
+ const im=$('cam-pic'),a=$('cam-a');a.hidden=!p;im.hidden=false;$('cam-s').textContent=p?'Loading the picture…':'This camera can only be watched on its owner’s page, '+host+'. The address comes from OpenStreetMap and may be out of date.';
+ if(p){const url=p,say=t=>{if(camShown===key)$('cam-s').textContent=t};im.onload=()=>say(K.rate+'. Source: '+K.by);im.onerror=()=>{im.hidden=true;say('The camera did not send a picture. Source: '+K.by)};im.alt='Webcam picture: '+c.n;im.src=url;a.href=c.u||p}
+ const go=$('cam-go');go.href=c.u||p;go.textContent=c.k==='meteo'?'Full panorama':c.k==='fin'?'Full picture':'Open '+host}
+function camTurn(d){const l=CAMS.open;if(!l)return;const n=q=>Math.max(1,l[q].pics.length);CAMS.view+=d;if(CAMS.view>=n(CAMS.i)){CAMS.i=(CAMS.i+1)%l.length;CAMS.view=0}else if(CAMS.view<0){CAMS.i=(CAMS.i-1+l.length)%l.length;CAMS.view=n(CAMS.i)-1}hot=0;dirty=true;camCard()}
+function camsPanel(){const b=$('cams');b.hidden=isSky()||!CFG.cams;b.setAttribute('aria-pressed',!!S.cams);b.textContent='Webcams'+(CAMS.busy?'…':S.cams&&CAMS.bad?': no list':'');camCard()}
+
 // ---------- side panel ----------
 const evCache={};
 function nextEvent(p){const day=Math.floor(S.t/864e5),k=evCache[p.id];if(k&&day>=k.a&&day<=k.b)return k.v;
@@ -1074,7 +1124,7 @@ function clock(){const d=new Date(clockT());$('clock').textContent=tfmt.format(d
  $('state').textContent=S.paused?'Paused':S.speed==='live'?'Live':S.back?'Time runs backwards':S.speed<2e-5?'Real speed':'Time sped up';
  const i=$('date');if(document.activeElement!==i){const z=n=>String(n).padStart(2,'0');i.value=`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`}}
 function press(){const g=(id,v)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.v===String(v))};
- g('scale',S.real);g('side',S.side);const n=near();$('scale').hidden=!!n;$('side').hidden=!n||n===SUN;freshPanel();marsPanel();const k=isSky();$('earthbar').hidden=n!==earth&&!k;$('scale').hidden=!!n||k;$('kind').hidden=$('air').hidden=$('noon').hidden=k;$('dusk').hidden=!k;$('ink').textContent=k?'Constellations':'Labels';$('follow').hidden=k;$('hint').textContent=k?'Drag to look around. Pinch or scroll to zoom.':'Drag to turn. Pinch or scroll to zoom into the spot you point at. Click a planet twice to see it up close.';
+ g('scale',S.real);g('side',S.side);const n=near();$('scale').hidden=!!n;$('side').hidden=!n||n===SUN;freshPanel();marsPanel();camsPanel();const k=isSky();$('earthbar').hidden=n!==earth&&!k;$('scale').hidden=!!n||k;$('kind').hidden=$('air').hidden=$('noon').hidden=k;$('dusk').hidden=!k;$('ink').textContent=k?'Constellations':'Labels';$('follow').hidden=k;$('hint').textContent=k?'Drag to look around. Pinch or scroll to zoom.':'Drag to turn. Pinch or scroll to zoom into the spot you point at. Click a planet twice to see it up close.';
  $('sats').setAttribute('aria-pressed',S.sat);$('aur').setAttribute('aria-pressed',S.aur);$('fleets').hidden=!S.sat;for(const b of $('fleets').children){const F=FLEET[b.dataset.g],q=!!S.fleet[b.dataset.g];b.setAttribute('aria-pressed',q);b.lastChild.textContent=GROUPS.find(g=>g[0]===b.dataset.g)[1]+(q&&F?.busy?'…':'')}
  $('side').lastChild.hidden=n!==earth||!S.sat;$('ink').setAttribute('aria-pressed',S.ink);$('noon').setAttribute('aria-pressed',S.noon);$('air').setAttribute('aria-pressed',!!S.air);$('air').textContent=S.air==='live'?'Clouds: live':S.air?'Clouds: daily':'Clouds';g('kind',S.kind);credit();$('side').firstChild.textContent=n===earth?'My side':'From Earth';$('follow').textContent=n?'Back to map':'Close-up';g('area',S.area);g('speed',S.paused&&S.speed==='live'?'':S.speed);
  $('pause').setAttribute('aria-pressed',S.paused);$('pause').textContent=S.paused?'Play':'Pause';$('back').setAttribute('aria-pressed',S.back);}
@@ -1083,7 +1133,7 @@ function press(){const g=(id,v)=>{for(const b of $(id).children)b.setAttribute('
 const fit=()=>{const s=cam.s;cam.s=S.real;const z=S.area==='inner'?1.12/f(1.67):1;cam.s=s;return z};
 const HOME=()=>[22,-new Date().getTimezoneOffset()/4];
 function area(a){const p=byId[a];S.area=a;S.kind='sat';beatAt=0;if(a==='sky'){skyLoad();inkLoad();sharpSky()}S.follow=!!p;cam.an=null;cam.tx=cam.ty=0;
- if(p){if(cam.g>.3&&np!==p)cam.g=calm?1:.3;np=p;S.sel=a;S.gz=1;cam.gz=1;S.side='home';if(p===earth)[cam.glat,cam.glon]=[S.glat,S.glon]=HOME();aimT=-1e4;hot=0;sharp(p);cam.na=null;S.pin=null;S.crew='';S.stop=null;S.tail=false;if(p===earth)inkLoad();if(p===mars)crewLoad();S.zoom=Math.max(S.zoom,2)}else S.zoom=fit();
+ if(p){if(cam.g>.3&&np!==p)cam.g=calm?1:.3;np=p;S.sel=a;S.gz=1;cam.gz=1;S.side='home';if(p===earth)[cam.glat,cam.glon]=[S.glat,S.glon]=HOME();aimT=-1e4;hot=0;sharp(p);cam.na=null;S.pin=null;S.crew='';S.stop=null;S.tail=false;CAMS.open=null;if(p===earth)inkLoad();if(p===mars)crewLoad();S.zoom=Math.max(S.zoom,2)}else S.zoom=fit();
  dirty=true;press();const b=$('area').querySelector('[aria-pressed=true]'),c=$('area');if(b)c.scrollTo({left:b.offsetLeft-c.clientWidth/2+b.offsetWidth/2,behavior:calm?'auto':'smooth'})}
 function sharpSky(){const n=place&&!place.none?night():null;if(n?.rows){const t=S.t>n.a&&S.t<n.b,o=watcher(),b=n.rows.filter(q=>q.best&&q.id!=='Moon').sort((x,y)=>x.m-y.m)[0];if(b){const q=t?altAz(b.id,S.t,o):b.best;SV.az=vc.az=q.alt>4?q.az:place.la<0?0:180}else SV.az=vc.az=place.la<0?0:180}SV.alt=vc.alt=32;SV.fov=vc.fov=!wideScreen()?88:100}
 const select=id=>{if(near()&&id!==S.area)return area(id);S.sel=id;dirty=true;hot=0;press()};
@@ -1133,7 +1183,7 @@ function wire(){
  $('fresh-prev').onclick=()=>FRESH.step(1);$('fresh-next').onclick=()=>FRESH.step(-1);$('old-prev').onclick=()=>BEFORE.step(1);$('old-next').onclick=()=>BEFORE.step(-1);
  const before=()=>{BEFORE.clean();BEFORE.pick=null;BEFORE.find((FRESH.now?.t||until())-SPLIT.years*365.25*DAY)};
  $('cmp').onclick=()=>{SPLIT.on=!SPLIT.on;SPLIT.f=.5;if(SPLIT.on)before();else BEFORE.clean();dirty=true;press()};$('years').onchange=e=>{SPLIT.years=+e.target.value;before();dirty=true};
- $('crew').onclick=e=>{const b=e.target.closest('button');if(b)toRover(b.dataset.v)};$('crew-path').onclick=wholePath;$('m-ink').onclick=()=>$('ink').onclick();$('m-noon').onclick=()=>$('noon').onclick();
+ $('cams').onclick=()=>{S.cams=!S.cams;if(S.cams)camsLoad();else CAMS.open=null;hot=0;dirty=true;press()};$('cam-x').onclick=closeCam;$('cam-p').onclick=()=>camTurn(-1);$('cam-q').onclick=()=>camTurn(1);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCam()});$('crew').onclick=e=>{const b=e.target.closest('button');if(b)toRover(b.dataset.v)};$('crew-path').onclick=wholePath;$('m-ink').onclick=()=>$('ink').onclick();$('m-noon').onclick=()=>$('noon').onclick();
  $('here').onclick=()=>{const b=$('here');if(!navigator.geolocation){b.textContent='No geolocation';return}b.textContent='Looking…';navigator.geolocation.getCurrentPosition(q=>{b.textContent='Where am I';pick({n:'You are here',la:q.coords.latitude,lo:q.coords.longitude,m:6})},()=>{b.textContent='Location is blocked'},{timeout:12000})};
  const pick=t=>{setPlace({n:t.n==='You are here'?'you':t.n,la:t.la,lo:t.lo});if(isSky()){$('found').hidden=true;$('find').value=t.n;$('find').blur();sharpSky();dirty=true;press();return}S.pin={n:t.n,la:t.la,lo:t.lo,cap:t.cap};S.glat=t.la;S.glon=t.lo;cam.na=null;{const b=globeR()/cam.gz,g=6371000/Math.max(t.m||70,finest(t.la,t.lo))/b;S.glat=t.la;S.gz=Math.max(1,g)}S.side='';cam.na=null;aimT=performance.now();$('found').hidden=true;$('find').value=t.n;$('find').blur();if(!wideScreen())scrollTo({top:0,behavior:calm?'auto':'smooth'});dirty=true;press()};
  const row=(name,small,go)=>{const b=document.createElement('button'),m=document.createElement('small');b.append(name,m);m.textContent=small;b.onclick=go;return b};
@@ -1161,7 +1211,7 @@ function wire(){
   else{moved=99;cam.tx=null;cam.px+=dx/pt.size;cam.py+=dy/pt.size;dirty=true}
   pt.set(e.pointerId,[e.offsetX,e.offsetY]);
   if(pt.size===2){const [a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){zoomBy(d/pinch,[(a[0]+b[0])/2,(a[1]+b[1])/2]);if(isSky())vc.fov=SV.fov;else if(near())regz(S.gz);else rezoom(S.zoom)}pinch=d}};
- const up=e=>{if(gripped){gripped=false;return}const tap=pt.has(e.pointerId)&&moved<=6&&e.type==='pointerup';if(tap&&near()===mars)tapMars(e.offsetX,e.offsetY);if(tap&&(near()===earth||isSky())&&S.sat&&moving()&&tapSat(e.offsetX,e.offsetY)){pt.delete(e.pointerId);press();return}
+ const up=e=>{if(gripped){gripped=false;return}const tap=pt.has(e.pointerId)&&moved<=6&&e.type==='pointerup';if(tap&&near()===mars)tapMars(e.offsetX,e.offsetY);if(tap&&near()===earth&&S.cams){if(tapCam(e.offsetX,e.offsetY)){pt.delete(e.pointerId);press();return}closeCam()}if(tap&&(near()===earth||isSky())&&S.sat&&moving()&&tapSat(e.offsetX,e.offsetY)){pt.delete(e.pointerId);press();return}
   if(tap&&isSky()){let b=null,d=30;for(const h of hits){const q=Math.hypot(h[1]-e.offsetX,h[2]-e.offsetY);if(q<d){d=q;b=h[0]}}S.pickSky=b||'';hot=0;dirty=true}
   if(pt.delete(e.pointerId)&&!isSky()&&moved<=6&&e.type==='pointerup'&&!near()){let best=null,bd=28;for(const h of hits){const d=Math.hypot(h[1]-e.offsetX,h[2]-e.offsetY);if(d<bd){bd=d;best=h[0]}}if(best)best===S.sel?area(best):select(best)}pinch=0};
  cv.onpointerup=cv.onpointercancel=up;

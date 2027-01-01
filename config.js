@@ -120,6 +120,11 @@ window.MAP = {
     ],
     credit: 'Rover maps and positions: NASA/JPL-Caltech/University of Arizona'
   },
+  // Public webcams: one list made twice a day by .github/workflows/rovers.yml in this repository
+  cams: {
+    list: 'https://raw.githubusercontent.com/vktrbot/solar-map/data/cams.json',
+    credit: 'Webcams: MeteoSwiss, <a href="https://www.foto-webcam.eu">www.foto-webcam.eu</a>, Fintraffic / <a href="https://www.digitraffic.fi">digitraffic.fi</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), OpenStreetMap contributors'
+  },
   // Address search. Policy: https://operations.osmfoundation.org/policies/nominatim/
   search: { url: 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&accept-language=en&q=' }
 };

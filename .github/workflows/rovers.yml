@@ -1,13 +1,13 @@
-# Twice a day copies the rover positions from NASA into the data branch of this repository.
+# Twice a day copies the rover positions from NASA and the lists of public webcams into the data branch of this repository.
 # The main branch, which is the site itself, is never touched.
-name: Rover positions
+name: Rovers and webcams
 
 on:
   schedule:
     - cron: '23 5,17 * * *'
   push:
     branches: [main]
-    paths: ['.github/workflows/rovers.yml', 'tools/rovers.mjs']
+    paths: ['.github/workflows/rovers.yml', 'tools/*.mjs']
   workflow_dispatch:
 
 permissions:
@@ -18,16 +18,24 @@ concurrency: rovers
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
+      - name: Take the previous copy
+        run: |
+          mkdir -p out
+          for f in rovers.json cams.json; do
+            curl -sfL --retry 2 "https://raw.githubusercontent.com/${{ github.repository }}/data/$f" -o "out/$f" || rm -f "out/$f"
+          done
       - name: Read NASA's files
         run: node tools/rovers.mjs out/rovers.json || echo "::warning::NASA did not answer, the previous copy stays"
+      - name: Read the webcam lists
+        run: node tools/cams.mjs out/cams.json || echo "::warning::No webcam list answered, the previous copy stays"
       - name: Save to the data branch
-        if: hashFiles('out/rovers.json') != ''
+        if: hashFiles('out/*.json') != ''
         run: |
           cd out
           git init -q -b data
-          git add rovers.json
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m 'Rover positions'
+          git add *.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m 'Rover positions and webcams'
           git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
